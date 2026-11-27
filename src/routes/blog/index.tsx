@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { fetchPublishedArticles } from "@/lib/pb";
+import { canonicalLink } from "@/lib/site";
 
 export const Route = createFileRoute("/blog/")({
   loader: async () => (await fetchPublishedArticles()) ?? [],
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/blog/")({
       { property: "og:description", content: "Data engineering, AI, and project deep-dives." },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [canonicalLink("/blog")],
   }),
   component: BlogList,
 });

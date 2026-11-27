@@ -1,11 +1,12 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { fetchPublishedArticle } from "@/lib/pb";
 import { renderMd } from "@/lib/markdown";
+import { canonicalLink } from "@/lib/site";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => fetchPublishedArticle(params.slug),
   staleTime: 60_000,
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
     const a = loaderData;
     const title = a ? `${a.title} — Naoufal Elouahabi` : "Article not found";
     return {
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/blog/$slug")({
         { name: "twitter:card", content: "summary_large_image" },
         ...(a ? [] : [{ name: "robots", content: "noindex" }]),
       ],
+      links: [canonicalLink(`/blog/${params.slug}`)],
     };
   },
   notFoundComponent: () => (

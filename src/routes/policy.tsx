@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SITE } from "@/lib/site";
+import { canonicalLink, SITE } from "@/lib/site";
 
 export const Route = createFileRoute("/policy")({
   head: () => ({
@@ -11,6 +11,7 @@ export const Route = createFileRoute("/policy")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [canonicalLink("/policy")],
   }),
   component: Policy,
 });

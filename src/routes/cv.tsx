@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { downloadPdf } from "@/lib/download";
 import { fetchCvs } from "@/lib/pb";
-import { PROJECTS, SITE, TOOLKIT } from "@/lib/site";
+import { canonicalLink, PROJECTS, SITE, TOOLKIT } from "@/lib/site";
 
 export const Route = createFileRoute("/cv")({
   loader: async () => (await fetchCvs()) ?? null,
@@ -23,6 +23,7 @@ export const Route = createFileRoute("/cv")({
       { property: "og:type", content: "profile" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [canonicalLink("/cv")],
   }),
   component: CV,
 });

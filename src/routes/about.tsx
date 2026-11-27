@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { TOOLKIT } from "@/lib/site";
+import { canonicalLink, TOOLKIT } from "@/lib/site";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -11,6 +11,7 @@ export const Route = createFileRoute("/about")({
       { property: "og:type", content: "profile" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [canonicalLink("/about")],
   }),
   component: About,
 });

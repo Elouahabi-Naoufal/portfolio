@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ProjectCard } from "@/components/ProjectCard";
 import { CvDownloadButton } from "@/components/CvDownloadButton";
 import { fetchPublishedProjects } from "@/lib/pb";
-import { ARCHIVE, EXPLORING, PROJECTS, SITE } from "@/lib/site";
+import { ARCHIVE, canonicalLink, EXPLORING, PROJECTS, SITE } from "@/lib/site";
 import { PROJECT_DETAILS } from "@/lib/details";
 
 export const Route = createFileRoute("/")({
@@ -18,6 +18,7 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [canonicalLink("/")],
   }),
   component: Index,
 });

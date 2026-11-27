@@ -1,3 +1,9 @@
+export const SITE_URL = "https://naoufalelouahabi.com";
+
+export function canonicalLink(path: string) {
+  return { rel: "canonical", href: `${SITE_URL}${path}` };
+}
+
 export const SITE = {
   name: "Naoufal Elouahabi",
   role: "5th-year student at EMSI (IIR) — Data Science & Artificial Intelligence",

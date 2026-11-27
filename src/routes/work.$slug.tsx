@@ -3,7 +3,7 @@ import { ProjectCover } from "@/components/ProjectCard";
 import { fetchPublishedProject } from "@/lib/pb";
 import { renderMd } from "@/lib/markdown";
 import { PROJECT_DETAILS } from "@/lib/details";
-import { PROJECTS } from "@/lib/site";
+import { canonicalLink, PROJECTS } from "@/lib/site";
 
 export const Route = createFileRoute("/work/$slug")({
   loader: async ({ params }) => {
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/work/$slug")({
     return { project, details: PROJECT_DETAILS[params.slug] };
   },
   staleTime: 60_000,
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
     const p = loaderData?.project;
     const title = p ? `${p.title} — case study · Naoufal Elouahabi` : "Project not found";
     return {
@@ -29,6 +29,7 @@ export const Route = createFileRoute("/work/$slug")({
         { name: "twitter:card", content: "summary_large_image" },
         ...(p ? [] : [{ name: "robots", content: "noindex" }]),
       ],
+      links: [canonicalLink(`/work/${params.slug}`)],
     };
   },
   notFoundComponent: () => (
