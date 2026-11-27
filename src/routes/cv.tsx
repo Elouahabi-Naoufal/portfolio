@@ -48,12 +48,12 @@ function CV() {
   return (
     <section className="mx-auto max-w-4xl px-5 py-16">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link to="/" className="font-mono text-sm hover:underline">
+        <Link to="/" className="font-mono text-sm text-muted-foreground hover:text-foreground">
           ← back
         </Link>
         <div className="flex flex-wrap items-center gap-3">
           <div
-            className="flex border-2 border-ink font-mono text-sm"
+            className="flex overflow-hidden rounded-lg border border-border font-mono text-sm"
             role="group"
             aria-label="CV language"
           >
@@ -64,7 +64,7 @@ function CV() {
                   key={l}
                   type="button"
                   onClick={() => setLang(l)}
-                  className={`px-4 py-2 ${active === l ? "bg-ink text-paper" : "bg-paper hover:bg-blue"}`}
+                  className={`px-4 py-2 ${active === l ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}
                   aria-pressed={active === l}
                 >
                   {LABELS[l]}
@@ -73,7 +73,7 @@ function CV() {
           </div>
           <button
             type="button"
-            className="btn bg-blue"
+            className="btn bg-primary text-primary-foreground"
             onClick={() => void downloadPdf(src, FILENAMES[active]!)}
           >
             Download PDF ↓
@@ -89,12 +89,12 @@ function CV() {
         key={active}
         src={src}
         title={`Naoufal Elouahabi — CV (${LABELS[active]})`}
-        className="mt-4 w-full border-2 border-ink bg-paper hard-shadow"
+        className="mt-4 w-full rounded-xl border border-border bg-card shadow-md"
         style={{ height: "calc(100vh - 240px)", minHeight: "640px" }}
       />
       <p className="mt-3 font-mono text-xs text-muted-foreground">
         not rendering?{" "}
-        <a href={src} target="_blank" rel="noreferrer" className="underline hover:text-blue">
+        <a href={src} target="_blank" rel="noreferrer" className="text-primary underline hover:no-underline">
           open the PDF directly ↗
         </a>
       </p>
@@ -114,7 +114,7 @@ function HtmlCv() {
           Download as PDF
         </button>
       </div>
-      <article className="mt-8 border-2 border-ink bg-paper p-8 hard-shadow print:border-0 print:shadow-none">
+      <article className="mt-8 rounded-2xl border border-border bg-card p-8 shadow-md print:border-0 print:shadow-none">
         <h1 className="text-5xl font-bold">{SITE.name}</h1>
         <p className="mt-2 font-mono text-sm text-muted-foreground">
           EMSI · IIR — Data Science &amp; AI · Morocco · {SITE.email}

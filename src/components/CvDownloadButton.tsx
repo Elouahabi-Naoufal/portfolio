@@ -77,7 +77,7 @@ export function CvDownloadButton({ className = "btn bg-paper", label = "Download
       {open && (
         <div
           role="menu"
-          className="absolute left-0 top-full z-50 mt-2 w-56 border-2 border-ink bg-paper text-foreground hard-shadow"
+          className="absolute left-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-lg border border-border bg-card text-foreground shadow-lg"
         >
           {cvs === undefined && (
             <p className="px-4 py-3 font-mono text-sm text-muted-foreground">loading…</p>
@@ -87,7 +87,7 @@ export function CvDownloadButton({ className = "btn bg-paper", label = "Download
               key={l}
               type="button"
               role="menuitem"
-              className="block w-full border-b-2 border-ink px-4 py-3 text-left font-display font-semibold last:border-b-0 hover:bg-blue"
+              className="block w-full border-b border-border px-4 py-3 text-left font-display font-semibold last:border-b-0 hover:bg-primary/10 hover:text-primary"
               onClick={() => {
                 setOpen(false);
                 void downloadPdf(cvs![l]!, FILENAMES[l]!);
@@ -98,7 +98,7 @@ export function CvDownloadButton({ className = "btn bg-paper", label = "Download
           ))}
           <Link
             to="/cv"
-            className="block border-t-2 border-ink bg-ink px-4 py-2.5 text-center font-mono text-xs text-paper hover:text-blue"
+            className="block border-t border-border bg-muted px-4 py-2.5 text-center font-mono text-xs text-muted-foreground hover:text-foreground"
             onClick={() => setOpen(false)}
           >
             view online →
