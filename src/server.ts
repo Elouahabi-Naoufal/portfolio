@@ -47,6 +47,16 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      // Canonical host: www is a duplicate of the apex and Google picked it
+      // as canonical. Redirect it before SSR so only one host is indexed.
+      const url = new URL(request.url);
+      if (url.hostname === "www.naoufalelouahabi.com") {
+        url.protocol = "https:";
+        url.hostname = "naoufalelouahabi.com";
+        url.port = "";
+        return Response.redirect(url.toString(), 301);
+      }
+
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
