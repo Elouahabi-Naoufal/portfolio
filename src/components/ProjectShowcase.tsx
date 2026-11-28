@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { ArrowRight, TrendingUp } from "lucide-react";
 import { IMPACT } from "@/lib/highlights";
 import type { Project, ProjectCategory } from "@/lib/site";
 import { ProjectCover } from "./ProjectCard";
@@ -68,31 +69,64 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
         {tab !== "All" ? ` in ${tab}` : " featured"}
       </p>
 
-      <div className="mt-6 columns-1 gap-6 sm:columns-2 lg:columns-3 [&>*]:mb-6 [&>*]:break-inside-avoid">
+      <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((p, i) => (
-          <Reveal key={p.slug} dir={i % 2 === 0 ? "left" : "right"} delay={(i % 3) * 70}>
+          <Reveal
+            key={p.slug}
+            dir={i % 2 === 0 ? "left" : "right"}
+            delay={(i % 3) * 70}
+            className="h-full"
+          >
             <Link
               to="/work/$slug"
               params={{ slug: p.slug }}
-              className="group block overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg"
+              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg"
             >
               <div className="relative">
-                <ProjectCover p={p} big={i % 4 === 0} />
+                <ProjectCover p={p} />
                 <div className="absolute inset-0 flex items-end justify-center bg-slate-950/55 p-4 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
                   <span className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-900">
                     View case study →
                   </span>
                 </div>
               </div>
-              <div className="p-5">
-                <span className="tag">{p.category ?? "Project"}</span>
+
+              <div className="flex flex-1 flex-col p-5">
+                <span className="tag self-start">{p.category ?? "Project"}</span>
+
                 <h3 className="mt-3 font-display text-xl font-bold leading-tight group-hover:text-primary">
                   {p.title}
                 </h3>
-                <p className="mt-2 text-sm font-medium text-primary">
-                  {IMPACT[p.slug] ?? firstSentence(p.summary)}
+
+                <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                  {p.summary}
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.org}</p>
+
+                <p className="mt-3 inline-flex items-start gap-2 text-sm font-semibold text-primary">
+                  <TrendingUp className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                  <span>{IMPACT[p.slug] ?? firstSentence(p.summary)}</span>
+                </p>
+
+                <div className="mt-auto pt-5">
+                  <div className="flex flex-wrap gap-1.5">
+                    {p.stack.slice(0, 4).map((s) => (
+                      <span key={s} className="tag font-mono text-[11px]">
+                        {s}
+                      </span>
+                    ))}
+                    {p.stack.length > 4 && (
+                      <span className="tag font-mono text-[11px]">+{p.stack.length - 4}</span>
+                    )}
+                  </div>
+                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-3">
+                    <span className="min-w-0 truncate font-mono text-[11px] text-muted-foreground">
+                      {p.org}
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-semibold text-primary group-hover:underline">
+                      Read case study <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                    </span>
+                  </div>
+                </div>
               </div>
             </Link>
           </Reveal>

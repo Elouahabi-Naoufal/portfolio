@@ -100,15 +100,29 @@ function Index() {
                     key={p.slug}
                     to="/work/$slug"
                     params={{ slug: p.slug }}
-                    className="group flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40 hover:bg-muted/40"
+                    className="group flex flex-col rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40 hover:bg-muted/40"
                   >
-                    <div>
+                    <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-xs text-muted-foreground">{p.num}</span>
-                      <p className="font-display font-semibold">{p.title}</p>
+                      <span className="font-mono text-xs text-primary opacity-0 transition-opacity group-hover:opacity-100">
+                        →
+                      </span>
                     </div>
-                    <span className="font-mono text-xs text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
-                      →
-                    </span>
+                    <p className="mt-1 font-display font-semibold leading-snug group-hover:text-primary">
+                      {p.title}
+                    </p>
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                      {p.summary}
+                    </p>
+                    {p.stack.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {p.stack.slice(0, 3).map((s) => (
+                          <span key={s} className="tag font-mono text-[10px]">
+                            {s}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </Link>
                 ))}
               </div>
