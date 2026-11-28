@@ -1,6 +1,7 @@
 import PocketBase from "pocketbase";
 import type { ProjectDetails } from "./details";
 import type { CoverColor, Project, ProjectCategory } from "./site";
+import { categoryForSlug } from "./site";
 
 function resolveUrl(): string | undefined {
   // Runtime env (Dokploy/Nitro) first, then build-time VITE_ var.
@@ -63,8 +64,9 @@ function toProject(f: PbProjectFields): Project {
     stack: f.stack ?? [],
     github: f.github ?? "",
     photo: f.photo || undefined,
-    coverImage: f.coverImage && pbUrl ? `${pbUrl}/api/files/projects/${f.id}/${f.coverImage}` : undefined,
-    category: f.category,
+    coverImage:
+      f.coverImage && pbUrl ? `${pbUrl}/api/files/projects/${f.id}/${f.coverImage}` : undefined,
+    category: f.category || categoryForSlug(f.slug),
     featured: f.featured ?? false,
   };
 }

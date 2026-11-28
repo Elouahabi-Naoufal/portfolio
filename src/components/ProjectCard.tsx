@@ -19,17 +19,9 @@ export function ProjectCover({ p, big }: { p: Project; big?: boolean | undefined
     <div className={`relative overflow-hidden border-b border-border ${coverBgClass} ${p.coverImage ? "h-auto min-h-40" : big ? "h-64 md:h-80" : "h-48"}`}>
       {p.coverImage ? (
         <img src={p.coverImage} alt={p.title} className="w-full object-contain" loading="eager" />
-      ) : p.photo ? (
-        <img
-          src={p.photo}
-          alt={p.title}
-          className="absolute inset-0 h-full w-full object-cover"
-          loading="lazy"
-          onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
-        />
       ) : null}
       {!p.coverImage && (
-        <span className="absolute left-5 top-4 font-display text-6xl font-bold text-foreground/80 md:text-7xl">{p.num}</span>
+        <span className={`absolute left-5 top-4 font-display text-6xl font-bold md:text-7xl ${p.cover === "ink" ? "text-background/70" : "text-foreground/80"}`}>{p.num}</span>
       )}
       {p.slug === "entity-resolution" && (
         <svg viewBox="0 0 200 120" className="absolute bottom-3 right-3 h-3/4 opacity-60" aria-hidden>

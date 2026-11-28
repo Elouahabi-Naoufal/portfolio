@@ -121,8 +121,12 @@
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
-  html { scroll-behavior: smooth; }
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -130,62 +134,275 @@
     -webkit-font-smoothing: antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
-  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.05; }
-  :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: 4px; }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
 }
 
-@utility soft-shadow { box-shadow: var(--shadow-md); }
-@utility soft-shadow-lg { box-shadow: var(--shadow-lg); }
-@utility hard-shadow { box-shadow: var(--shadow-md); }
-@utility hard-shadow-lg { box-shadow: var(--shadow-lg); }
+@utility soft-shadow {
+  box-shadow: var(--shadow-md);
+}
+@utility soft-shadow-lg {
+  box-shadow: var(--shadow-lg);
+}
+@utility hard-shadow {
+  box-shadow: var(--shadow-md);
+}
+@utility hard-shadow-lg {
+  box-shadow: var(--shadow-lg);
+}
 
 @utility lift {
-  transition: transform 200ms ease, box-shadow 200ms ease;
-  &:hover, &:focus-visible { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease;
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
 }
 
 @utility btn {
-  display: inline-flex; align-items: center; gap: 0.5rem;
-  border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
   padding: 0.7rem 1.25rem;
-  font-family: var(--font-display); font-weight: 600; font-size: 0.95rem;
-  background: var(--card); color: var(--foreground);
-  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease;
-  &:hover, &:focus-visible { transform: translateY(-1px); box-shadow: var(--shadow-md); border-color: var(--primary); }
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.95rem;
+  background: var(--card);
+  color: var(--foreground);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease;
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary);
+  }
 }
 
 @utility tag {
-  display: inline-flex; align-items: center; border: 1px solid var(--border);
-  border-radius: 999px; padding: 0.15rem 0.7rem;
-  font-family: var(--font-mono); font-size: 0.72rem; background: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  background: var(--muted);
   color: var(--muted-foreground);
 }
 
 @utility dot-grid {
-  background-image: radial-gradient(color-mix(in oklab, var(--foreground) 8%, transparent) 1px, transparent 1px);
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--foreground) 8%, transparent) 1px,
+    transparent 1px
+  );
   background-size: 22px 22px;
 }
 
 @utility card {
-  border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--card); box-shadow: var(--shadow-sm);
-  transition: box-shadow 200ms ease, border-color 200ms ease;
-  &:hover { box-shadow: var(--shadow-md); border-color: color-mix(in oklab, var(--primary) 30%, var(--border)); }
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  transition:
+    box-shadow 200ms ease,
+    border-color 200ms ease;
+  &:hover {
+    box-shadow: var(--shadow-md);
+    border-color: color-mix(in oklab, var(--primary) 30%, var(--border));
+  }
 }
 
-@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-@utility bob { animation: bob 6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .bob { animation: none; } html { scroll-behavior: auto; } }
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@utility bob {
+  animation: bob 6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bob {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ── Scroll reveal (Prompt 14) ─────────────────────────────── */
+/* Visible by default — hidden only after JS arms it (progressive enhancement). */
+.reveal {
+  opacity: 1;
+  transform: none;
+}
+.reveal[data-armed="true"][data-shown="false"] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: none;
+}
+.reveal[data-armed="true"][data-dir="left"][data-shown="false"] {
+  transform: translateX(-24px);
+}
+.reveal[data-armed="true"][data-dir="right"][data-shown="false"] {
+  transform: translateX(24px);
+}
+.reveal[data-armed="true"][data-dir="none"][data-shown="false"] {
+  transform: none;
+}
+.reveal[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 360ms ease,
+    transform 360ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal[data-armed="true"][data-shown="false"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ── Hero grid lines (Prompt 1) ────────────────────────────── */
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgb(148 163 184 / 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(148 163 184 / 0.1) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 25%, transparent 82%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 25%, transparent 82%);
+}
+
+/* ── Typing caret ──────────────────────────────────────────── */
+.typing-caret {
+  display: inline-block;
+  margin-left: 2px;
+  color: #818cf8;
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .typing-caret {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+/* ── Underline slide-in for links (Prompt 14) ──────────────── */
+@utility link-underline {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 240ms ease;
+  }
+  &:hover::after,
+  &:focus-visible::after {
+    transform: scaleX(1);
+  }
+}
 
 @utility prose {
-  & p { margin-top: 1em; &:first-child { margin-top: 0; } }
-  & ul, & ol { margin-top: 0.5em; padding-left: 1.5em; }
-  & li { margin-top: 0.25em; }
-  & code { font-family: var(--font-mono); font-size: 0.875em; background: var(--muted); padding: 0.15em 0.35em; border-radius: 4px; }
-  & pre { border: 1px solid var(--border); background: var(--muted); border-radius: var(--radius); padding: 1em; overflow-x: auto; margin-top: 1em; & code { background: none; border: none; } }
-  & strong { font-weight: 600; }
-  & a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; &:hover { text-decoration: none; } }
-  & blockquote { border-left: 3px solid var(--primary); padding-left: 1em; margin-top: 1em; color: var(--muted-foreground); }
-  & h3 { font-size: 1.15em; font-weight: 600; margin-top: 1.2em; font-family: var(--font-display); }
-  & hr { border: 1px solid var(--border); margin-top: 1em; }
+  & p {
+    margin-top: 1em;
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+  & ul,
+  & ol {
+    margin-top: 0.5em;
+    padding-left: 1.5em;
+  }
+  & li {
+    margin-top: 0.25em;
+  }
+  & code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background: var(--muted);
+    padding: 0.15em 0.35em;
+    border-radius: 4px;
+  }
+  & pre {
+    border: 1px solid var(--border);
+    background: var(--muted);
+    border-radius: var(--radius);
+    padding: 1em;
+    overflow-x: auto;
+    margin-top: 1em;
+    & code {
+      background: none;
+      border: none;
+    }
+  }
+  & strong {
+    font-weight: 600;
+  }
+  & a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    &:hover {
+      text-decoration: none;
+    }
+  }
+  & blockquote {
+    border-left: 3px solid var(--primary);
+    padding-left: 1em;
+    margin-top: 1em;
+    color: var(--muted-foreground);
+  }
+  & h3 {
+    font-size: 1.15em;
+    font-weight: 600;
+    margin-top: 1.2em;
+    font-family: var(--font-display);
+  }
+  & hr {
+    border: 1px solid var(--border);
+    margin-top: 1em;
+  }
 }

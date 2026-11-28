@@ -52,16 +52,23 @@
 ## About The Project
 
 This is the current version of my personal portfolio. It is a TanStack Start application with
-server-side rendering, React and Tailwind CSS, using a neobrutalist visual style.
+server-side rendering, React and Tailwind CSS, built as a recruiter-facing site: a dark hero with
+typing roles, a filterable case-study showcase, an interactive skills map, a services/process
+section, and a contact section with an accessible form and FAQ.
 
 Pages:
 
 * `/` — hero, selected work and the full project archive
-* `/work/:slug` — individual case studies
-* `/about` — background and approach
+* `/work/:slug` — individual case studies (detail-first layout)
+* `/about` — story, photo, toolkit and resume download
 * `/cv` — curriculum vitae
-* `/contact` — contact details
+* `/contact` — contact form, details and FAQ
 * `/policy` — site policy
+
+Design tokens, animation utilities and the section-to-prompt mapping are documented in
+[`docs/redesign.md`](docs/redesign.md). The site fully supports light and dark themes (toggle in
+the navigation, system preference respected on first visit, choice persisted) and every section
+is mobile-first.
 
 Project content can come from PocketBase. The site fetches published projects in route loaders
 with a short stale time, and falls back to the static content in `src/lib/site.ts` and
@@ -161,6 +168,8 @@ Available scripts:
 - [x] PocketBase-backed projects with static fallback
 - [x] Idempotent PocketBase sync script
 - [x] Docker image and compose deployment
+- [x] Recruiter-facing redesign: dark hero, filterable showcase, skills map, process, contact form
+- [x] Light/dark theming with system preference and persistence
 - [ ] Add an articles index and detail route (the `articles` collection is reserved but unused)
 - [ ] Expand automated tests around content fallback and route rendering
 - [ ] Document the deployment and PocketBase backup procedure in the repository
