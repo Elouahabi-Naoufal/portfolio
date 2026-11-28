@@ -1292,3 +1292,18 @@ export function withCategory(p: Project): Project {
   const category = p.category ?? categoryForSlug(p.slug);
   return category ? { ...p, category } : p;
 }
+
+/**
+ * The "role" / context label for a project, read from the part after the
+ * middle dot in `org` (e.g. "Office des Changes · Internship" → "Internship").
+ */
+export function roleOf(org: string): string {
+  const part = org.split("·")[1]?.trim();
+  if (!part) return org.trim();
+  const map: Record<string, string> = {
+    "Self-hosted": "Personal project",
+    "Decisional SI Module": "Coursework",
+    "PFA Capstone": "Capstone",
+  };
+  return map[part] ?? part;
+}

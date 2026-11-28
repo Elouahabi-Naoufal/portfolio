@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { ArrowRight, TrendingUp } from "lucide-react";
 import { IMPACT } from "@/lib/highlights";
 import type { Project, ProjectCategory } from "@/lib/site";
+import { roleOf } from "@/lib/site";
 import { ProjectCover } from "./ProjectCard";
 import { Reveal } from "./Reveal";
 
@@ -92,7 +93,12 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
               </div>
 
               <div className="flex flex-1 flex-col p-5">
-                <span className="tag self-start">{p.category ?? "Project"}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="tag self-start">{p.category ?? "Project"}</span>
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    {roleOf(p.org)}
+                  </span>
+                </div>
 
                 <h3 className="mt-3 font-display text-xl font-bold leading-tight group-hover:text-primary">
                   {p.title}

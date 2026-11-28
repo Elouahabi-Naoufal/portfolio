@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowRight, Github, Wrench } from "lucide-react";
+import { ArrowRight, ExternalLink, Github, Layers, User, Wrench } from "lucide-react";
 import { CountUp } from "@/components/CountUp";
 import { Deliverables } from "@/components/Deliverables";
 import { ProjectCover } from "@/components/ProjectCard";
@@ -8,7 +8,7 @@ import { fetchPublishedProject } from "@/lib/pb";
 import { renderMd } from "@/lib/markdown";
 import { PROJECT_DETAILS } from "@/lib/details";
 import { HIGHLIGHTS } from "@/lib/highlights";
-import { canonicalLink, PROJECTS, withCategory } from "@/lib/site";
+import { canonicalLink, PROJECTS, roleOf, withCategory } from "@/lib/site";
 
 export const Route = createFileRoute("/work/$slug")({
   loader: async ({ params }) => {
@@ -51,6 +51,17 @@ export const Route = createFileRoute("/work/$slug")({
   component: CaseStudy,
 });
 
+function MetaItem({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">
+        {label}
+      </dt>
+      <dd className="mt-1 text-sm font-semibold">{value}</dd>
+    </div>
+  );
+}
+
 function CaseStudy() {
   const { project: p, details: d } = Route.useLoaderData();
   const idx = PROJECTS.findIndex((x) => x.slug === p.slug);
@@ -77,12 +88,10 @@ function CaseStudy() {
         )}
       </div>
 
-      <header className="mt-10 grid gap-6 md:grid-cols-[1.5fr_1fr] md:items-start">
-        <div>
-          <p className="font-mono text-sm text-muted-foreground">{p.org}</p>
-          <h1 className="mt-2 text-4xl font-bold leading-[1.05] md:text-5xl">{p.title}</h1>
-        </div>
-        <div className="flex flex-wrap gap-2 md:justify-end">
+      <header className="mt-10">
+        <p className="font-mono text-sm text-muted-foreground">{p.org}</p>
+        <h1 className="mt-2 text-4xl font-bold leading-[1.05] md:text-5xl">{p.title}</h1>
+        <div className="mt-4 flex flex-wrap gap-2">
           {p.tags.map((t) => (
             <span key={t} className="tag bg-primary/10 text-primary">
               {t}
@@ -91,61 +100,69 @@ function CaseStudy() {
         </div>
       </header>
 
-      {/* Overview */}
-      <section className="mt-10">
-        <p className="text-xl font-semibold leading-relaxed">{p.summary}</p>
-        {d && (
+      {/* Meta + links (how strong portfolios label a project up front) */}
+      <section className="mt-8 grid gap-6 rounded-2xl border border-border bg-card p-6 sm:grid-cols-3">
+        <MetaItem label="Role" value={roleOf(p.org)} />
+        <MetaItem label="Discipline" value={p.category ?? "Project"} />
+        <div>
+          <dt className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">
+            Links
+          </dt>
+          <dd className="mt-2 flex flex-wrap gap-3">
+            {p.github ? (
+              <a
+                href={p.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+              >
+                <Github className="h-4 w-4" /> Code
+              </a>
+            ) : (
+              <span className="text-sm text-muted-foreground">Code on request</span>
+            )}
+          </dd>
+        </div>
+      </section>
+
+      {/* TL;DR — the one-line pitch */}
+      <section className="mt-10 rounded-2xl border-l-4 border-primary bg-primary/5 p-6">
+        <p className="font-mono text-[11px] uppercase tracking-wide text-primary">In one line</p>
+        <p className="mt-2 text-lg font-semibold leading-relaxed">{p.summary}</p>
+      </section>
+
+      {/* The problem */}
+      {p.context && (
+        <section className="mt-12">
+          <h2 className="flex items-center gap-2 font-display text-2xl font-bold">
+            <User className="h-5 w-5 text-primary" aria-hidden /> The problem
+          </h2>
           <div
             className="mt-4 text-base leading-relaxed text-muted-foreground prose"
-            dangerouslySetInnerHTML={{ __html: renderMd(d.description) }}
-          />
-        )}
-      </section>
-
-      {/* Challenge / solution */}
-      <section className="mt-12 grid gap-6 md:grid-cols-2">
-        <div className="rounded-xl border border-border bg-card p-6">
-          <p className="font-mono text-xs uppercase text-muted-foreground">The challenge</p>
-          <div
-            className="mt-3 text-sm leading-relaxed prose"
             dangerouslySetInnerHTML={{ __html: renderMd(p.context) }}
           />
-        </div>
-        <div className="rounded-xl border border-border bg-primary/5 p-6">
-          <p className="font-mono text-xs uppercase text-primary">The solution</p>
-          <p className="mt-3 text-sm font-semibold leading-relaxed">
-            {p.approach[0]?.title ?? p.summary}
-          </p>
-          {p.approach[0] && (
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {p.approach[0].body}
-            </p>
-          )}
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* Tools used */}
-      <section className="mt-12">
-        <div className="flex items-center gap-2">
-          <Wrench className="h-4 w-4 text-primary" aria-hidden />
-          <h2 className="font-display text-xl font-bold">Tools used</h2>
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {p.stack.map((s) => (
-            <span
-              key={s}
-              className="rounded-lg border border-border bg-card px-3 py-1.5 font-mono text-xs"
-            >
-              {s}
-            </span>
-          ))}
-        </div>
-      </section>
+      {/* What I built */}
+      {d && d.description && (
+        <Reveal>
+          <section className="mt-12">
+            <h2 className="font-display text-2xl font-bold">What I built</h2>
+            <div
+              className="mt-4 text-base leading-relaxed text-muted-foreground prose"
+              dangerouslySetInnerHTML={{ __html: renderMd(d.description) }}
+            />
+          </section>
+        </Reveal>
+      )}
 
-      {/* Deliverables */}
+      {/* How it works */}
       {deliverables.length > 0 && (
         <section className="mt-12">
-          <h2 className="font-display text-2xl font-bold">How it works</h2>
+          <h2 className="flex items-center gap-2 font-display text-2xl font-bold">
+            <Layers className="h-5 w-5 text-primary" aria-hidden /> How it works
+          </h2>
           <p className="mt-2 text-sm text-muted-foreground">
             The pipeline, step by step. Open any card for the full explanation.
           </p>
@@ -186,7 +203,7 @@ function CaseStudy() {
       )}
 
       {/* Architecture */}
-      {d && (
+      {d && d.architecture && (
         <Reveal>
           <section className="mt-12">
             <h2 className="font-display text-2xl font-bold">Architecture &amp; structure</h2>
@@ -198,10 +215,10 @@ function CaseStudy() {
         </Reveal>
       )}
 
-      {/* Key features */}
+      {/* Key decisions */}
       {d && d.features.length > 0 && (
         <section className="mt-12">
-          <h2 className="font-display text-2xl font-bold">Key features</h2>
+          <h2 className="font-display text-2xl font-bold">Key decisions &amp; features</h2>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2">
             {d.features.map((f) => (
               <li
@@ -216,17 +233,38 @@ function CaseStudy() {
         </section>
       )}
 
-      {/* How it works is covered by the Deliverables section above. */}
+      {/* Stack */}
+      <section className="mt-12">
+        <div className="flex items-center gap-2">
+          <Wrench className="h-4 w-4 text-primary" aria-hidden />
+          <h2 className="font-display text-xl font-bold">Stack</h2>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {p.stack.map((s) => (
+            <span
+              key={s}
+              className="rounded-lg border border-border bg-card px-3 py-1.5 font-mono text-xs"
+            >
+              {s}
+            </span>
+          ))}
+        </div>
+      </section>
 
+      {/* Links */}
       {p.github && (
-        <a
-          href={p.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-12 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
-        >
-          <Github className="h-4 w-4" /> View source on GitHub
-        </a>
+        <section className="mt-12 rounded-2xl border border-border bg-card p-6">
+          <h2 className="font-display text-xl font-bold">Source &amp; links</h2>
+          <a
+            href={p.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+          >
+            <Github className="h-4 w-4" /> {p.github.replace(/^https?:\/\//, "")}
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+          </a>
+        </section>
       )}
 
       {/* Next project */}
