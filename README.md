@@ -51,29 +51,43 @@
 
 ## About The Project
 
-This is the current version of my personal portfolio. It is a TanStack Start application with
-server-side rendering, React and Tailwind CSS, built as a recruiter-facing site: a dark hero with
-typing roles, a filterable case-study showcase, an interactive skills map, a services/process
-section, and a contact section with an accessible form and FAQ.
+This is my personal portfolio: a TanStack Start application with server-side rendering, React and
+Tailwind CSS, built as a recruiter-facing site for data and AI engineering roles.
+
+The visual language is deliberately plain — warm paper, black ink, one rust accent, a serif
+display face (Newsreader) with Inter Tight and JetBrains Mono. It is meant to read like a printed
+technical résumé rather than a generated landing page: hairline rules, numbered index entries, no
+decorative gradients, no glassmorphism, no floating cards.
 
 Pages:
 
-* `/` — hero, selected work and the full project archive
-* `/work/:slug` — individual case studies (detail-first layout)
-* `/about` — story, photo, toolkit and resume download
-* `/cv` — curriculum vitae
-* `/contact` — contact form, details and FAQ
-* `/policy` — site policy
+- `/` — hero, six selected case studies (filterable by discipline), toolkit, scope & method,
+  the full 36-project archive, and a closing call to action
+- `/work/:slug` — case study: role/context meta, contents rail, problem, what I built, how it
+  works, results, architecture, key decisions, stack, source
+- `/about` — story, portrait, facts and toolkit
+- `/blog` and `/blog/:slug` — writing pulled from the `articles` collection
+- `/cv` — CV viewer with English/French PDF switching
+- `/contact` — brief form (mailto, nothing stored) and FAQ
+- `/policy` — privacy and terms
 
-Design tokens, animation utilities and the section-to-prompt mapping are documented in
-[`docs/redesign.md`](docs/redesign.md). The site fully supports light and dark themes (toggle in
-the navigation, system preference respected on first visit, choice persisted) and every section
-is mobile-first.
+### Content pipeline
 
-Project content can come from PocketBase. The site fetches published projects in route loaders
-with a short stale time, and falls back to the static content in `src/lib/site.ts` and
-`src/lib/details.ts` when PocketBase is unreachable or `VITE_POCKETBASE_URL` is unset. The same
-static files are the canonical seed for the `scripts/pb-sync.ts` upsert script.
+PocketBase is the source of truth. Every route loader reads it through one module,
+[`src/lib/content.ts`](src/lib/content.ts), which has a public default host and does not depend on
+a build-time `VITE_POCKETBASE_URL`. That was the earlier bug: the variable was only injected
+server-side, so client-side navigation fell back to stale hardcoded data and article pages
+rendered blank.
+
+If PocketBase cannot be reached, the loader logs a warning and returns the bundled snapshot in
+`src/content/snapshot.json`, so the site never renders empty. Refresh the snapshot after editing
+content in the database:
+
+```sh
+npm run sync
+```
+
+There is no duplicated project data in the repository beyond that generated snapshot.
 
 The app ships with a multi-stage Dockerfile and a compose file that exposes it on port `3210`.
 
@@ -81,13 +95,13 @@ The app ships with a multi-stage Dockerfile and a compose file that exposes it o
 
 ### Built With
 
-* [![TanStack Start][TanStack]][TanStack-url]
-* [![React][React.js]][React-url]
-* [![TypeScript][TypeScript]][TypeScript-url]
-* [![Vite][Vite]][Vite-url]
-* [![Tailwind CSS][TailwindCSS]][TailwindCSS-url]
-* [![PocketBase][PocketBase]][PocketBase-url]
-* [![Docker][Docker]][Docker-url]
+- [![TanStack Start][TanStack]][TanStack-url]
+- [![React][React.js]][React-url]
+- [![TypeScript][TypeScript]][TypeScript-url]
+- [![Vite][Vite]][Vite-url]
+- [![Tailwind CSS][TailwindCSS]][TailwindCSS-url]
+- [![PocketBase][PocketBase]][PocketBase-url]
+- [![Docker][Docker]][Docker-url]
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -95,32 +109,38 @@ The app ships with a multi-stage Dockerfile and a compose file that exposes it o
 
 ### Prerequisites
 
-* Node.js 20+ and npm
-* Optional: a PocketBase instance for dynamic content
+- Node.js 20+ and npm
+- Optional: a PocketBase instance for dynamic content
 
 ### Installation
 
 1. Clone the repository
+
    ```sh
    git clone https://github.com/Elouahabi-Naoufal/portfolio.git
    cd portfolio
    ```
 
 2. Install dependencies
+
    ```sh
    npm install
    ```
 
 3. Optionally point the site at PocketBase
+
    ```sh
    export VITE_POCKETBASE_URL="https://your-pocketbase-host"
    ```
+
    Without it, the static content is used and the site works offline.
 
 4. Start the development server
+
    ```sh
    npm run dev
    ```
+
    Open the local URL printed by Vite.
 
 5. Build for production
@@ -130,49 +150,51 @@ The app ships with a multi-stage Dockerfile and a compose file that exposes it o
    ```
 
 Docker:
+
 ```sh
 docker compose up --build -d
 ```
+
 The site will be available on <http://localhost:3210>.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Usage
 
-* Browse projects from the home page and open a case study from its card.
-* The `/cv` route serves the CV page; `/contact` lists contact details.
-* When PocketBase is configured, editing a published `projects` record updates the site after
+- Browse projects from the home page and open a case study from its row.
+- The `/cv` route serves the CV viewer; `/contact` lists contact details.
+- When PocketBase is configured, editing a published `projects` record updates the site after
   the loader cache expires. Unpublished records are hidden.
-* To push the static project data into PocketBase:
+- Refresh the bundled fallback snapshot after content changes:
   ```sh
-  PB_EMAIL=... PB_PASSWORD=... npx tsx scripts/pb-sync.ts
+  npm run sync
   ```
-  The sync is idempotent and upserts by slug.
 
 Available scripts:
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` | Production build |
-| `npm run preview` | Preview the build |
-| `npm run lint` | ESLint |
-| `npm run format` | Prettier |
-| `npm test` | Vitest |
+| Command           | Purpose                                             |
+| ----------------- | --------------------------------------------------- |
+| `npm run dev`     | Development server                                  |
+| `npm run build`   | Production build                                    |
+| `npm run preview` | Preview the build                                   |
+| `npm run sync`    | Refresh `src/content/snapshot.json` from PocketBase |
+| `npm run lint`    | ESLint                                              |
+| `npm run format`  | Prettier                                            |
+| `npm test`        | Vitest                                              |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Roadmap
 
 - [x] Home, case study, about, CV, contact and policy pages
-- [x] PocketBase-backed projects with static fallback
-- [x] Idempotent PocketBase sync script
+- [x] PocketBase-backed content with a generated fallback snapshot
 - [x] Docker image and compose deployment
-- [x] Recruiter-facing redesign: dark hero, filterable showcase, skills map, process, contact form
+- [x] Restrained editorial redesign (warm paper, serif display, printed-index layout)
+- [x] Single content layer shared by server and client — no silent fallback on navigation
 - [x] Light/dark theming with system preference and persistence
-- [ ] Add an articles index and detail route (the `articles` collection is reserved but unused)
-- [ ] Expand automated tests around content fallback and route rendering
-- [ ] Document the deployment and PocketBase backup procedure in the repository
+- [x] Favicon declared in formats Google Search supports
+- [ ] Add real screenshots for projects that have public repositories
+- [ ] Expand automated tests around the content fallback path
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -211,11 +233,11 @@ Project Link: [https://github.com/Elouahabi-Naoufal/portfolio](https://github.co
 
 ## Acknowledgments
 
-* [TanStack Start](https://tanstack.com/start)
-* [PocketBase](https://pocketbase.io/)
-* [shadcn/ui](https://ui.shadcn.com/)
-* [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
-* [Img Shields](https://shields.io)
+- [TanStack Start](https://tanstack.com/start)
+- [PocketBase](https://pocketbase.io/)
+- [Newsreader](https://fonts.google.com/specimen/Newsreader), [Inter Tight](https://fonts.google.com/specimen/Inter+Tight), [JetBrains Mono](https://www.jetbrains.com/lp/mono/)
+- [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
+- [Img Shields](https://shields.io)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

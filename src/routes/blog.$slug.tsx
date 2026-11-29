@@ -1,55 +1,107 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { fetchPublishedArticle } from "@/lib/pb";
+import { getArticle } from "@/lib/content";
 import { renderMd } from "@/lib/markdown";
-import { canonicalLink } from "@/lib/site";
+import { canonicalLink, formatDate } from "@/lib/site";
 
 export const Route = createFileRoute("/blog/$slug")({
-  loader: async ({ params }) => fetchPublishedArticle(params.slug),
-  staleTime: 60_000,
+  loader: async ({ params }) => {
+    const article = await getArticle(params.slug);
+    if (!article) throw notFound();
+    return { article };
+  },
+  staleTime: 30_000,
   head: ({ loaderData, params }) => {
-    const a = loaderData;
-    const title = a ? `${a.title} — Naoufal Elouahabi` : "Article not found";
+    const article = loaderData?.article;
+    const title = article
+      ? `${article.seoTitle || article.title} — Naoufal Elouahabi`
+      : "Article not found";
     return {
       meta: [
         { title },
-        { name: "description", content: a?.excerpt ?? "Article not found" },
+        {
+          name: "description",
+          content: article?.seoDescription || article?.excerpt || "Article not found",
+        },
         { property: "og:title", content: title },
-        { property: "og:description", content: a?.excerpt ?? "Article not found" },
+        { property: "og:description", content: article?.excerpt ?? "Article not found" },
         { property: "og:type", content: "article" },
         { name: "twitter:card", content: "summary_large_image" },
-        ...(a ? [] : [{ name: "robots", content: "noindex" }]),
+        ...(article ? [] : [{ name: "robots", content: "noindex" }]),
       ],
       links: [canonicalLink(`/blog/${params.slug}`)],
     };
   },
   notFoundComponent: () => (
-    <div className="mx-auto max-w-3xl px-5 py-24">
-      <h1 className="text-4xl font-bold">No such article.</h1>
-      <Link to="/blog" className="btn mt-6 bg-primary text-primary-foreground">All articles</Link>
-    </div>
+    <section className="wrap py-24">
+      <p className="label">404 / Article</p>
+      <h1 className="display mt-4 text-6xl">No such article.</h1>
+      <Link to="/blog" className="btn mt-8">
+        All writing
+      </Link>
+    </section>
   ),
   component: ArticlePage,
 });
 
 function ArticlePage() {
-  const a = Route.useLoaderData();
-  if (!a) return null;
+  const { article } = Route.useLoaderData();
+
   return (
-    <article className="mx-auto max-w-3xl px-5 py-20">
-      <Link to="/blog" className="font-mono text-sm hover:underline">← all articles</Link>
-      <h1 className="mt-6 text-4xl font-bold leading-[1.1] md:text-5xl">{a.title}</h1>
-      <div className="mt-4 flex flex-wrap items-baseline gap-3 text-sm text-muted-foreground">
-        <span className="font-mono">{a.readingTime}</span>
-        {a.category && <span className="tag">{a.category}</span>}
-        {a.projectSlug && <Link to="/work/$slug" params={{ slug: a.projectSlug }} className="font-mono hover:underline">Related project →</Link>}
-      </div>
-      {a.tags.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {a.tags.map((t) => <span key={t} className="tag bg-blue">{t}</span>)}
+    <article className="wrap py-12 md:py-16">
+      <Link to="/blog" className="label transition-colors hover:text-foreground">
+        ← All writing
+      </Link>
+
+      <header className="mt-10 max-w-3xl">
+        <div className="label flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span>{formatDate(article.publishedAt)}</span>
+          {article.readingTime && (
+            <>
+              <span aria-hidden>·</span>
+              <span>{article.readingTime}</span>
+            </>
+          )}
+          {article.category && (
+            <>
+              <span aria-hidden>·</span>
+              <span>{article.category}</span>
+            </>
+          )}
         </div>
+        <h1 className="display mt-4 text-5xl leading-[0.98] md:text-7xl">{article.title}</h1>
+        <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{article.excerpt}</p>
+      </header>
+
+      {article.coverImage && (
+        <img
+          src={article.coverImage}
+          alt=""
+          className="mt-10 w-full border border-border"
+          loading="eager"
+        />
       )}
-      {a.coverImage && <img src={a.coverImage} alt="" className="mt-8 w-full rounded-xl border border-border" loading="eager" />}
-      <div className="mt-10 text-base leading-relaxed prose" dangerouslySetInnerHTML={{ __html: renderMd(a.content) }} />
+
+      <div
+        className="prose mt-10 max-w-3xl text-lg"
+        dangerouslySetInnerHTML={{ __html: renderMd(article.content) }}
+      />
+
+      <footer className="mt-14 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border pt-6">
+        {article.tags.map((tag) => (
+          <span key={tag} className="tag">
+            {tag}
+          </span>
+        ))}
+        {article.projectSlug && (
+          <Link
+            to="/work/$slug"
+            params={{ slug: article.projectSlug }}
+            className="link ml-auto font-mono text-[11px] uppercase tracking-[0.1em]"
+          >
+            Related case study ↗
+          </Link>
+        )}
+      </footer>
     </article>
   );
 }

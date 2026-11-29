@@ -1,14 +1,11 @@
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
-
 const FAQ = [
   {
     q: "Are you available for a PFE internship?",
-    a: "Yes. I'm looking for a PFE internship and junior roles in data engineering, AI/ML or MLOps, in Morocco or France. I can start with a short call to scope the fit.",
+    a: "Yes. I'm looking for a PFE internship or junior role in data engineering, AI/ML or MLOps, in Morocco or France. A short call is enough to scope the fit.",
   },
   {
     q: "Do you work remotely or relocate?",
-    a: "Both are possible. I'm based in Tangier, open to on-site in Morocco, remote work, or relocation to France for the right role.",
+    a: "Both are possible. I'm based in Tanger, open to on-site work in Morocco, remote work, or relocation to France for the right role.",
   },
   {
     q: "What kind of projects can you take on?",
@@ -16,46 +13,25 @@ const FAQ = [
   },
   {
     q: "How do you usually start?",
-    a: "We clarify the problem and the constraint first, then I propose the smallest system that solves it. No big upfront architecture before the data is understood.",
+    a: "Clarify the problem and the constraint first, then propose the smallest system that solves it. No large upfront architecture before the data is understood.",
   },
 ];
 
 export function Faq() {
-  const [open, setOpen] = useState<number | null>(0);
   return (
-    <div className="divide-y divide-border rounded-xl border border-border bg-card">
-      {FAQ.map((item, i) => {
-        const expanded = open === i;
-        return (
-          <div key={item.q}>
-            <h3>
-              <button
-                type="button"
-                onClick={() => setOpen(expanded ? null : i)}
-                aria-expanded={expanded}
-                aria-controls={`faq-panel-${i}`}
-                id={`faq-button-${i}`}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-display font-semibold hover:bg-muted/50"
-              >
-                {item.q}
-                <ChevronDown
-                  className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${expanded ? "rotate-180" : ""}`}
-                  aria-hidden
-                />
-              </button>
-            </h3>
-            <div
-              id={`faq-panel-${i}`}
-              role="region"
-              aria-labelledby={`faq-button-${i}`}
-              hidden={!expanded}
-              className="px-5 pb-4 text-sm leading-relaxed text-muted-foreground"
-            >
-              {item.a}
-            </div>
-          </div>
-        );
-      })}
+    <div className="border-t border-border">
+      {FAQ.map((item) => (
+        <details key={item.q} className="group border-b border-border">
+          <summary className="flex cursor-pointer list-none items-baseline justify-between gap-6 py-5 [&::-webkit-details-marker]:hidden">
+            <span className="display text-xl leading-snug transition-colors group-hover:text-primary">
+              {item.q}
+            </span>
+            <span className="label shrink-0 group-open:hidden">+</span>
+            <span className="label hidden shrink-0 group-open:inline">−</span>
+          </summary>
+          <p className="max-w-2xl pb-5 text-sm leading-relaxed text-muted-foreground">{item.a}</p>
+        </details>
+      ))}
     </div>
   );
 }

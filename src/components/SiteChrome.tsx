@@ -5,8 +5,8 @@ import { SITE } from "@/lib/site";
 
 const NAV = [
   { to: "/", label: "Work" },
-  { to: "/blog", label: "Blog" },
   { to: "/about", label: "About" },
+  { to: "/blog", label: "Writing" },
   { to: "/contact", label: "Contact" },
 ] as const;
 
@@ -19,63 +19,103 @@ function useTheme() {
     const next = !dark;
     setDark(next);
     document.documentElement.classList.toggle("dark", next);
-    try { localStorage.setItem("theme", next ? "dark" : "light"); } catch {}
+    try {
+      localStorage.setItem("theme", next ? "dark" : "light");
+    } catch {
+      /* storage may be blocked */
+    }
   };
   return { dark, toggle };
+}
+
+function ThemeButton({
+  dark,
+  toggle,
+  className = "",
+}: {
+  dark: boolean;
+  toggle: () => void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+      className={`inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground ${className}`}
+    >
+      {dark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+      <span className="hidden sm:inline">{dark ? "Light" : "Dark"}</span>
+    </button>
+  );
 }
 
 export function Header() {
   const [open, setOpen] = useState(false);
   const { dark, toggle } = useTheme();
+
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-        <Link to="/" className="font-display text-lg font-bold tracking-tight">
-          {SITE.name.split(" ")[0]!.toLowerCase()}
-          <span className="text-primary">.</span>
-          <span className="ml-2 hidden font-mono text-xs font-normal text-muted-foreground sm:inline">data &amp; ai eng</span>
+    <header className="sticky top-0 z-50 border-b border-border bg-background/92 backdrop-blur-sm">
+      <div className="wrap flex h-16 items-center justify-between gap-6">
+        <Link to="/" className="flex items-baseline gap-3" aria-label={`${SITE.name} — home`}>
+          <span className="display text-xl leading-none">{SITE.name}</span>
+          <span className="label hidden sm:inline">Data &amp; AI</span>
         </Link>
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
-          {NAV.map((n) => (
+
+        <nav className="hidden items-center gap-7 md:flex" aria-label="Main">
+          {NAV.map((item) => (
             <Link
-              key={n.to}
-              to={n.to}
-              className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground hover:bg-muted"
-              activeProps={{ className: "rounded-md px-3 py-2 text-sm font-medium text-foreground bg-muted" }}
-              activeOptions={{ exact: true }}
+              key={item.to}
+              to={item.to}
+              className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground"
+              activeProps={{
+                className:
+                  "font-mono text-[11px] uppercase tracking-[0.12em] text-foreground underline decoration-primary decoration-2 underline-offset-[6px]",
+              }}
+              activeOptions={{ exact: item.to === "/" }}
             >
-              {n.label}
+              {item.label}
             </Link>
           ))}
-          <button
-            onClick={toggle}
-            aria-label="Toggle theme"
-            className="ml-1 inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:text-foreground hover:bg-muted"
-          >
-            {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
-          <Link to="/cv" className="btn ml-2 py-2 text-sm">CV ↓</Link>
+          <ThemeButton dark={dark} toggle={toggle} />
+          <Link to="/cv" className="btn">
+            CV
+          </Link>
         </nav>
-        <div className="flex items-center gap-2 md:hidden">
+
+        <div className="flex items-center gap-5 md:hidden">
+          <ThemeButton dark={dark} toggle={toggle} />
           <button
-            onClick={toggle}
-            aria-label="Toggle theme"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground"
+            type="button"
+            className="font-mono text-[11px] uppercase tracking-[0.12em]"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            onClick={() => setOpen((v) => !v)}
           >
-            {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
-          <button className="btn py-2 text-sm" aria-expanded={open} aria-controls="mnav" onClick={() => setOpen(!open)}>
             {open ? "Close" : "Menu"}
           </button>
         </div>
       </div>
+
       {open && (
-        <nav id="mnav" className="border-t border-border bg-background md:hidden" aria-label="Mobile">
-          {[...NAV, { to: "/cv", label: "CV" } as const].map((n) => (
-            <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="block border-b border-border px-5 py-4 font-display text-xl font-semibold">
-              {n.label}
-            </Link>
-          ))}
+        <nav
+          id="mobile-nav"
+          aria-label="Mobile"
+          className="border-t border-border bg-background md:hidden"
+        >
+          <div className="wrap py-2">
+            {[...NAV, { to: "/cv", label: "CV" } as const].map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={() => setOpen(false)}
+                className="flex items-baseline justify-between border-b border-border py-4 last:border-0"
+              >
+                <span className="display text-3xl">{item.label}</span>
+                <span className="label">↗</span>
+              </Link>
+            ))}
+          </div>
         </nav>
       )}
     </header>
@@ -84,19 +124,61 @@ export function Header() {
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-muted/40">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 md:flex-row md:items-center md:justify-between">
+    <footer className="mt-24 border-t border-border">
+      <div className="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <p className="font-display text-xl font-bold">{SITE.name}</p>
-          <p className="mt-1 text-sm text-muted-foreground">Data &amp; AI engineer · EMSI Tanger · Morocco</p>
+          <p className="display text-3xl">{SITE.name}</p>
+          <p className="mt-2 max-w-xs text-sm text-muted-foreground">{SITE.standing}</p>
+          <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+            {SITE.availability}
+          </p>
         </div>
-        <div className="flex flex-wrap gap-4 font-mono text-sm text-muted-foreground">
-          <a href={`mailto:${SITE.email}`} className="transition-colors hover:text-foreground">email</a>
-          <a href={SITE.github} target="_blank" rel="noreferrer" className="transition-colors hover:text-foreground">github</a>
-          <a href={SITE.linkedin} target="_blank" rel="noreferrer" className="transition-colors hover:text-foreground">linkedin</a>
-          <Link to="/cv" className="transition-colors hover:text-foreground">cv</Link>
+
+        <nav aria-label="Footer" className="flex flex-col gap-2 text-sm">
+          <p className="label mb-1">Index</p>
+          {[...NAV, { to: "/cv", label: "CV" } as const].map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="w-fit text-muted-foreground hover:text-foreground"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex flex-col gap-2 text-sm">
+          <p className="label mb-1">Elsewhere</p>
+          <a
+            href={`mailto:${SITE.email}`}
+            className="w-fit text-muted-foreground hover:text-foreground"
+          >
+            Email
+          </a>
+          <a
+            href={SITE.github}
+            target="_blank"
+            rel="noreferrer"
+            className="w-fit text-muted-foreground hover:text-foreground"
+          >
+            GitHub ↗
+          </a>
+          <a
+            href={SITE.linkedin}
+            target="_blank"
+            rel="noreferrer"
+            className="w-fit text-muted-foreground hover:text-foreground"
+          >
+            LinkedIn ↗
+          </a>
         </div>
-        <p className="font-mono text-xs text-muted-foreground">© {new Date().getFullYear()} · Built by hand</p>
+      </div>
+
+      <div className="wrap flex flex-col gap-2 border-t border-border py-6 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <p>
+          © {new Date().getFullYear()} {SITE.name}
+        </p>
+        <p>Set in Newsreader &amp; Inter Tight · TanStack Start · PocketBase</p>
       </div>
     </footer>
   );

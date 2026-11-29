@@ -1,11 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { downloadPdf } from "@/lib/download";
-import { fetchCvs } from "@/lib/pb";
-import { canonicalLink, PROJECTS, SITE, TOOLKIT } from "@/lib/site";
+import { getCvs, getProjects } from "@/lib/content";
+import { canonicalLink, SITE, TOOLKIT } from "@/lib/site";
 
 export const Route = createFileRoute("/cv")({
-  loader: async () => (await fetchCvs()) ?? null,
+  loader: async () => {
+    const [cvs, projects] = await Promise.all([getCvs(), getProjects()]);
+    return { cvs, projects };
+  },
   staleTime: 60_000,
   head: () => ({
     meta: [
@@ -35,45 +38,47 @@ const FILENAMES: Record<string, string> = {
 };
 
 function CV() {
-  const cvs = Route.useLoaderData();
-  const [lang, setLang] = useState<"en" | "fr">("en");
+  const { cvs, projects } = Route.useLoaderData();
+  const [language, setLanguage] = useState<"en" | "fr">("en");
 
-  // PocketBase down or no PDFs stored → render the HTML CV (original fallback).
-  if (!cvs?.en && !cvs?.fr) return <HtmlCv />;
+  if (!cvs.en && !cvs.fr) return <HtmlCv projects={projects} />;
 
-  // Default to English; fall back to whatever exists if English is missing.
-  const active = (cvs[lang] ? lang : cvs.en ? "en" : "fr") as "en" | "fr";
+  const active = (cvs[language] ? language : cvs.en ? "en" : "fr") as "en" | "fr";
   const src = cvs[active]!;
 
   return (
-    <section className="mx-auto max-w-4xl px-5 py-16">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link to="/" className="font-mono text-sm text-muted-foreground hover:text-foreground">
-          ← back
-        </Link>
+    <section className="wrap py-10 md:py-14">
+      <div className="flex flex-col gap-6 border-b border-border pb-5 md:flex-row md:items-end md:justify-between">
+        <div>
+          <Link to="/" className="label transition-colors hover:text-foreground">
+            ← Back
+          </Link>
+          <h1 className="display mt-3 text-5xl md:text-6xl">Résumé</h1>
+        </div>
+
         <div className="flex flex-wrap items-center gap-3">
-          <div
-            className="flex overflow-hidden rounded-lg border border-border font-mono text-sm"
-            role="group"
-            aria-label="CV language"
-          >
+          <div className="flex border border-border" role="group" aria-label="CV language">
             {(["en", "fr"] as const)
-              .filter((l) => cvs[l])
-              .map((l) => (
+              .filter((code) => cvs[code])
+              .map((code) => (
                 <button
-                  key={l}
+                  key={code}
                   type="button"
-                  onClick={() => setLang(l)}
-                  className={`px-4 py-2 ${active === l ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}
-                  aria-pressed={active === l}
+                  onClick={() => setLanguage(code)}
+                  aria-pressed={active === code}
+                  className={`px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.1em] ${
+                    active === code
+                      ? "bg-foreground text-background"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
                 >
-                  {LABELS[l]}
+                  {LABELS[code]}
                 </button>
               ))}
           </div>
           <button
             type="button"
-            className="btn bg-primary text-primary-foreground"
+            className="btn-solid"
             onClick={() => void downloadPdf(src, FILENAMES[active]!)}
           >
             Download PDF ↓
@@ -81,59 +86,79 @@ function CV() {
         </div>
       </div>
 
-      <p className="mt-4 font-mono text-xs text-muted-foreground">
-        viewing: {LABELS[active]} CV · switch language with the buttons above
-      </p>
+      <div className="mt-8 grid gap-8 md:grid-cols-[1fr_230px]">
+        <iframe
+          key={active}
+          src={src}
+          title={`Naoufal Elouahabi — CV (${LABELS[active]})`}
+          className="h-[78vh] min-h-[640px] w-full border border-border bg-card"
+        />
 
-      <iframe
-        key={active}
-        src={src}
-        title={`Naoufal Elouahabi — CV (${LABELS[active]})`}
-        className="mt-4 w-full rounded-xl border border-border bg-card shadow-md"
-        style={{ height: "calc(100vh - 240px)", minHeight: "640px" }}
-      />
-      <p className="mt-3 font-mono text-xs text-muted-foreground">
-        not rendering?{" "}
-        <a href={src} target="_blank" rel="noreferrer" className="text-primary underline hover:no-underline">
-          open the PDF directly ↗
-        </a>
-      </p>
+        <aside className="text-sm">
+          <p className="label">Viewing</p>
+          <p className="mt-1">{LABELS[active]} CV</p>
+          <p className="mt-4 leading-relaxed text-muted-foreground">
+            One page. Switch language with the buttons above, or open the PDF in a new tab.
+          </p>
+          <a href={src} target="_blank" rel="noreferrer" className="link mt-4 inline-block">
+            Open PDF ↗
+          </a>
+          <p className="label mt-8">Contact</p>
+          <a href={`mailto:${SITE.email}`} className="link mt-1 inline-block break-all">
+            {SITE.email}
+          </a>
+        </aside>
+      </div>
     </section>
   );
 }
 
-/** Static HTML CV — shown when PocketBase is unreachable or holds no CV PDFs. */
-function HtmlCv() {
+/** Printed fallback if the database holds no PDFs at all. */
+function HtmlCv({
+  projects,
+}: {
+  projects: Array<{ slug: string; title: string; org: string; summary: string }>;
+}) {
   return (
-    <section className="mx-auto max-w-3xl px-5 py-16">
-      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link to="/" className="font-mono text-sm hover:underline">
-          ← back
+    <section className="wrap py-12">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 print:hidden">
+        <Link to="/" className="label">
+          ← Back
         </Link>
-        <button onClick={() => window.print()} className="btn bg-blue">
-          Download as PDF
+        <button type="button" onClick={() => window.print()} className="btn">
+          Print / save as PDF
         </button>
       </div>
-      <article className="mt-8 rounded-2xl border border-border bg-card p-8 shadow-md print:border-0 print:shadow-none">
-        <h1 className="text-5xl font-bold">{SITE.name}</h1>
-        <p className="mt-2 font-mono text-sm text-muted-foreground">
-          EMSI · IIR — Data Science &amp; AI · Morocco · {SITE.email}
+
+      <article className="mt-8 max-w-3xl">
+        <h1 className="display text-6xl">{SITE.name}</h1>
+        <p className="label mt-3">
+          EMSI · IIR — Data Science &amp; AI · {SITE.location} · {SITE.email}
         </p>
-        <h2 className="mt-8 text-2xl font-bold">Experience & projects</h2>
-        {PROJECTS.filter((p) => !p.upcoming).map((p) => (
-          <div key={p.slug} className="mt-4">
-            <p className="font-display text-lg font-bold">
-              {p.title} — {p.org}
+
+        <h2 className="display mt-10 border-t border-border pt-4 text-3xl">
+          Experience &amp; projects
+        </h2>
+        <div className="mt-4 space-y-4">
+          {projects.map((project) => (
+            <div key={project.slug} className="border-b border-border pb-3">
+              <p className="text-base font-semibold">
+                {project.title} — {project.org}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">{project.summary}</p>
+            </div>
+          ))}
+        </div>
+
+        <h2 className="display mt-10 border-t border-border pt-4 text-3xl">Skills</h2>
+        <div className="mt-4 space-y-2">
+          {TOOLKIT.map((group) => (
+            <p key={group.group} className="text-sm">
+              <span className="font-semibold">{group.group}:</span>{" "}
+              <span className="text-muted-foreground">{group.items.join(", ")}</span>
             </p>
-            <p className="text-sm text-muted-foreground">{p.summary}</p>
-          </div>
-        ))}
-        <h2 className="mt-8 text-2xl font-bold">Skills</h2>
-        {TOOLKIT.map((g) => (
-          <p key={g.group} className="mt-2 text-sm">
-            <span className="font-semibold">{g.group}:</span> {g.items.join(", ")}
-          </p>
-        ))}
+          ))}
+        </div>
       </article>
     </section>
   );

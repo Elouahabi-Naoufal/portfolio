@@ -1,20 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CvDownloadButton } from "@/components/CvDownloadButton";
-import { Reveal } from "@/components/Reveal";
-import { canonicalLink, TOOLKIT } from "@/lib/site";
+import { canonicalLink, SITE, TOOLKIT } from "@/lib/site";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About & toolkit — Naoufal Elouahabi" },
+      { title: "About — Naoufal Elouahabi" },
       {
         name: "description",
-        content: "How I approach data and AI engineering, and the tools I work with.",
+        content:
+          "How I approach data and AI engineering, what I studied, and the tools I actually use.",
       },
       { property: "og:title", content: "About Naoufal Elouahabi" },
       {
         property: "og:description",
-        content: "Data & AI engineering student: approach, values and toolkit.",
+        content: "Data & AI engineering student: approach, background and toolkit.",
       },
       { property: "og:type", content: "profile" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -24,100 +24,113 @@ export const Route = createFileRoute("/about")({
   component: About,
 });
 
+const FACTS = [
+  ["Based", "Tanger, Morocco"],
+  ["Studying", "EMSI · Data Science & AI (IIR), 5th year"],
+  ["Focus", "Data engineering · ML systems · MLOps"],
+  ["Status", "Open to PFE / junior roles"],
+];
+
 function About() {
   return (
     <>
-      <section className="mx-auto grid max-w-6xl gap-12 px-5 py-20 md:grid-cols-[0.8fr_1.2fr] md:items-start">
-        <div>
-          <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
+      <section className="wrap py-14 md:py-20">
+        <div className="grid gap-14 md:grid-cols-12 md:gap-12">
+          <aside className="md:col-span-4">
             <img
               src="/photos/naoufal.png"
               alt="Naoufal Elouahabi"
-              className="aspect-square w-full object-cover"
+              className="aspect-square w-full border border-border object-cover"
+              width={640}
+              height={640}
               loading="eager"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).style.display = "none";
-              }}
             />
-          </div>
-          <div className="mt-6">
-            <CvDownloadButton
-              className="btn w-full justify-center bg-primary text-primary-foreground"
-              label="Download resume"
-            />
-          </div>
-          <p className="mt-4 font-mono text-xs text-muted-foreground">
-            Open to Data Engineering · AI Engineering · MLOps — Morocco &amp; France.
-          </p>
-        </div>
+            <dl className="mt-6 border-t border-border">
+              {FACTS.map(([label, value]) => (
+                <div key={label} className="border-b border-border py-3">
+                  <dt className="label">{label}</dt>
+                  <dd className="mt-1 text-sm">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <CvDownloadButton className="btn mt-6 w-full" label="Download CV" />
+          </aside>
 
-        <div>
-          <p className="font-mono text-sm text-primary">/about</p>
-          <h1 className="mt-2 text-4xl font-bold leading-[1.05] md:text-6xl">
-            Hi, I'm <span className="text-primary">Naoufal</span>.
-          </h1>
+          <div className="md:col-span-8">
+            <p className="label">About / 01</p>
+            <h1 className="display mt-3 text-6xl leading-[0.95] md:text-7xl">
+              Hi, I&rsquo;m <em className="italic text-primary">Naoufal</em>.
+            </h1>
 
-          <div className="mt-8 space-y-5 text-lg leading-relaxed text-muted-foreground">
-            <p>
-              I got into data through a boring question:{" "}
-              <em>why don't two systems agree on the same customer?</em> That question turned into
-              an obsession with the unglamorous parts — identity, deduplication, provenance, and
-              pipelines that behave the same way twice.
-            </p>
-            <p>
-              The project that shaped how I work was the entity-resolution platform at the Office
-              des Changes. The same operator appeared hundreds of times under different spellings,
-              and exact matching simply could not solve it. Building a probabilistic pipeline that
-              analysts could review and trust taught me more than any course: the model is the easy
-              part, the trust is the product.
-            </p>
-            <p>
-              My philosophy is one sentence:{" "}
-              <strong className="text-foreground">
-                understand the data first, then build the smallest system that holds up.
-              </strong>
-            </p>
-            <p>
-              Outside work I run a three-server homelab, write about pipelines and tooling, and keep
-              breaking my own infrastructure so production doesn't have to.
-            </p>
-          </div>
+            <div className="prose mt-8 max-w-2xl text-lg">
+              <p>
+                I got into data through a boring question:{" "}
+                <em>why don&rsquo;t two systems agree on the same customer?</em> That question
+                turned into an interest in the unglamorous parts — identity, deduplication,
+                provenance, and pipelines that behave the same way twice.
+              </p>
+              <p>
+                The project that shaped how I work was the entity-resolution platform at the Office
+                des Changes. The same operator appeared hundreds of times under different spellings,
+                and exact matching could not solve it. Building a probabilistic pipeline that
+                analysts could review and trust taught me more than any course: the model is the
+                easy part, the trust is the product.
+              </p>
+              <p>
+                Outside work I run a three-server homelab, write about pipelines and tooling, and
+                keep breaking my own infrastructure so production does not have to.
+              </p>
+            </div>
 
-          <div className="mt-8 flex flex-wrap gap-3">
-            <CvDownloadButton
-              className="btn bg-primary text-primary-foreground"
-              label="Download resume"
-            />
-            <Link to="/contact" className="btn">
-              Get in touch
-            </Link>
+            <blockquote className="display mt-10 max-w-2xl border-l-2 border-primary pl-5 text-2xl leading-snug md:text-3xl">
+              Understand the data first, then build the smallest system that holds up.
+            </blockquote>
+
+            <div className="mt-10 flex flex-wrap gap-3">
+              <Link to="/contact" className="btn-solid">
+                Get in touch
+              </Link>
+              <Link to="/" hash="work" className="btn">
+                See the work
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="border-y border-border bg-muted/30">
-        <div className="mx-auto max-w-6xl px-5 py-20">
-          <p className="font-mono text-sm text-primary">/toolkit</p>
-          <h2 className="mt-2 text-4xl font-bold md:text-5xl">Toolkit</h2>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {TOOLKIT.map((g, i) => {
-              const bg = ["bg-primary/10", "bg-muted", "bg-accent/15", "bg-secondary"][i % 4];
-              return (
-                <Reveal key={g.group} delay={(i % 4) * 70}>
-                  <div className={`card h-full p-5 ${bg}`}>
-                    <p className="font-mono text-xs uppercase text-muted-foreground">
-                      {String(i + 1).padStart(2, "0")} / {g.group}
-                    </p>
-                    <ul className="mt-4 space-y-1.5 font-display text-lg font-semibold">
-                      {g.items.map((t) => (
-                        <li key={t}>{t}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </Reveal>
-              );
-            })}
+      <section className="border-y border-border">
+        <div className="wrap py-16 md:py-20">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="label">02 / Toolkit</p>
+              <h2 className="display mt-3 text-5xl">Tools I actually use</h2>
+            </div>
+            <p className="max-w-sm text-sm text-muted-foreground">
+              Grouped by where they sit in a system, not by how impressive the logo looks.
+            </p>
           </div>
+
+          <div className="mt-12 grid gap-x-14 gap-y-10 md:grid-cols-2">
+            {TOOLKIT.map((group, index) => (
+              <div key={group.group} className="border-t border-border pt-4">
+                <div className="flex items-baseline justify-between">
+                  <h3 className="display text-2xl">{group.group}</h3>
+                  <span className="label">{String(index + 1).padStart(2, "0")}</span>
+                </div>
+                <ul className="mt-4 grid grid-cols-2 gap-x-6">
+                  {group.items.map((item) => (
+                    <li key={item} className="border-b border-border/60 py-2 text-sm last:border-0">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          <p className="label mt-12">
+            {SITE.school} · {SITE.location}
+          </p>
         </div>
       </section>
     </>

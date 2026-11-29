@@ -1,15 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { fetchPublishedArticles } from "@/lib/pb";
-import { canonicalLink } from "@/lib/site";
+import { getArticles } from "@/lib/content";
+import { canonicalLink, formatDate } from "@/lib/site";
 
 export const Route = createFileRoute("/blog/")({
-  loader: async () => (await fetchPublishedArticles()) ?? [],
-  staleTime: 60_000,
+  loader: async () => ({ articles: await getArticles() }),
+  staleTime: 30_000,
   head: () => ({
     meta: [
-      { title: "Blog — Naoufal Elouahabi" },
-      { name: "description", content: "Articles about data engineering, AI, and building things." },
-      { property: "og:title", content: "Blog — Naoufal Elouahabi" },
+      { title: "Writing — Naoufal Elouahabi" },
+      {
+        name: "description",
+        content: "Notes on data engineering, AI systems and building things.",
+      },
+      { property: "og:title", content: "Writing — Naoufal Elouahabi" },
       { property: "og:description", content: "Data engineering, AI, and project deep-dives." },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -19,32 +22,57 @@ export const Route = createFileRoute("/blog/")({
 });
 
 function BlogList() {
-  const articles = Route.useLoaderData();
+  const { articles } = Route.useLoaderData();
+
   return (
-    <section className="mx-auto max-w-4xl px-5 py-20">
-      <p className="font-mono text-sm text-primary">/blog</p>
-      <h1 className="mt-2 text-4xl font-bold md:text-5xl">Blog</h1>
-      <p className="mt-4 max-w-xl text-lg text-muted-foreground">Posts about building things with data, code, and AI.</p>
-      <div className="mt-12 space-y-6">
-        {articles.length === 0 && <p className="text-muted-foreground">No articles yet — check back soon.</p>}
-        {articles.map((a) => (
-          <Link
-            key={a.slug}
-            to="/blog/$slug"
-            params={{ slug: a.slug }}
-            className="card group block p-6"
-          >
-            <div className="flex items-baseline justify-between gap-4">
-              <h2 className="text-2xl font-bold group-hover:text-primary">{a.title}</h2>
-              <span className="font-mono text-xs text-muted-foreground">{a.readingTime ?? ""}</span>
-            </div>
-            <p className="mt-2 text-sm text-muted-foreground">{a.excerpt}</p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {a.tags.map((t) => <span key={t} className="tag">{t}</span>)}
-            </div>
-          </Link>
-        ))}
+    <section className="wrap py-14 md:py-20">
+      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p className="label">Writing / 01</p>
+          <h1 className="display mt-3 text-6xl md:text-7xl">Notes</h1>
+        </div>
+        <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+          Longer explanations of things I had to figure out the hard way.
+        </p>
       </div>
+
+      {articles.length === 0 ? (
+        <p className="mt-16 text-muted-foreground">Nothing published yet.</p>
+      ) : (
+        <ol className="mt-14 border-t border-border">
+          {articles.map((article) => (
+            <li key={article.slug} className="border-b border-border">
+              <Link
+                to="/blog/$slug"
+                params={{ slug: article.slug }}
+                className="group grid gap-4 py-8 md:grid-cols-[140px_1fr] md:gap-8"
+              >
+                <div className="label pt-1.5">
+                  <p>{formatDate(article.publishedAt)}</p>
+                  <p className="mt-1">{article.readingTime || "Essay"}</p>
+                </div>
+                <div>
+                  <h2 className="display text-3xl leading-tight transition-colors group-hover:text-primary md:text-4xl">
+                    {article.title}
+                  </h2>
+                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                    {article.excerpt}
+                  </p>
+                  {article.tags.length > 0 && (
+                    <div className="mt-3 flex flex-wrap">
+                      {article.tags.map((tag) => (
+                        <span key={tag} className="tag">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   );
 }

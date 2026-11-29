@@ -1,0 +1,74 @@
+import { Link } from "@tanstack/react-router";
+import type { Project } from "@/lib/content";
+import { TOOLKIT } from "@/lib/site";
+
+function evidenceFor(skill: string, projects: Project[]): Project | undefined {
+  const needle = skill.toLowerCase().replace(/\s+/g, "");
+  return (
+    projects.find((p) =>
+      p.stack.some((s) => {
+        const value = s.toLowerCase().replace(/\s+/g, "");
+        return value === needle || value.includes(needle) || needle.includes(value);
+      }),
+    ) ?? undefined
+  );
+}
+
+export function Skills({ projects }: { projects: Project[] }) {
+  const ordered = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)];
+
+  return (
+    <section id="skills" className="scroll-mt-20 border-b border-border">
+      <div className="wrap py-16 md:py-20">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="label">02 / Toolkit</p>
+            <h2 className="display mt-3 text-5xl md:text-6xl">What I work with</h2>
+          </div>
+          <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+            Not a wall of logos. Each line points at a project where the tool did real work.
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-x-14 gap-y-10 md:grid-cols-2">
+          {TOOLKIT.map((group, index) => (
+            <div key={group.group} className="border-t border-border pt-4">
+              <div className="flex items-baseline justify-between gap-4">
+                <h3 className="display text-2xl">{group.group}</h3>
+                <span className="label">{String(index + 1).padStart(2, "0")}</span>
+              </div>
+              <ul className="mt-4">
+                {group.items.map((item) => {
+                  const project = evidenceFor(item, ordered);
+                  return (
+                    <li
+                      key={item}
+                      className="flex items-baseline justify-between gap-4 border-b border-border/60 py-2 last:border-0"
+                    >
+                      <span className="text-sm">{item}</span>
+                      {project ? (
+                        <Link
+                          to="/work/$slug"
+                          params={{ slug: project.slug }}
+                          title={project.title}
+                          aria-label={`${item} used in ${project.title}`}
+                          className="label shrink-0 transition-colors hover:text-primary"
+                        >
+                          {project.num} ↗
+                        </Link>
+                      ) : (
+                        <span className="label shrink-0" aria-hidden>
+                          —
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
