@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { Project } from "@/lib/content";
 import { TOOLKIT } from "@/lib/site";
+import { SectionLabel } from "./SectionLabel";
 
 function evidenceFor(skill: string, projects: Project[]): Project | undefined {
   const needle = skill.toLowerCase().replace(/\s+/g, "");
@@ -22,7 +23,7 @@ export function Skills({ projects }: { projects: Project[] }) {
       <div className="wrap py-16 md:py-20">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="label">02 / Toolkit</p>
+            <SectionLabel index="02">Toolkit</SectionLabel>
             <h2 className="display mt-3 text-5xl md:text-6xl">What I work with</h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
@@ -35,7 +36,7 @@ export function Skills({ projects }: { projects: Project[] }) {
             <div key={group.group} className="border-t border-border pt-4">
               <div className="flex items-baseline justify-between gap-4">
                 <h3 className="display text-2xl">{group.group}</h3>
-                <span className="label">{String(index + 1).padStart(2, "0")}</span>
+                <span className="num">{String(index + 1).padStart(2, "0")}</span>
               </div>
               <ul className="mt-4">
                 {group.items.map((item) => {
@@ -52,7 +53,7 @@ export function Skills({ projects }: { projects: Project[] }) {
                           params={{ slug: project.slug }}
                           title={project.title}
                           aria-label={`${item} used in ${project.title}`}
-                          className="label shrink-0 transition-colors hover:text-primary"
+                          className="num shrink-0 transition-opacity hover:opacity-70"
                         >
                           {project.num} ↗
                         </Link>

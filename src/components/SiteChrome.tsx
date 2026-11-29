@@ -58,7 +58,10 @@ export function Header() {
     <header className="sticky top-0 z-50 border-b border-border bg-background/92 backdrop-blur-sm">
       <div className="wrap flex h-16 items-center justify-between gap-6">
         <Link to="/" className="flex items-baseline gap-3" aria-label={`${SITE.name} — home`}>
-          <span className="display text-xl leading-none">{SITE.name}</span>
+          <span className="display text-xl leading-none">
+            {SITE.name}
+            <span className="text-primary">.</span>
+          </span>
           <span className="label hidden sm:inline">Data &amp; AI</span>
         </Link>
 

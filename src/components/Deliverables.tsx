@@ -12,7 +12,7 @@ export function Deliverables({ items }: { items: Deliverable[] }) {
       {items.map((item, index) => (
         <details key={item.title} className="group border-b border-border">
           <summary className="flex cursor-pointer list-none items-baseline gap-4 py-4 [&::-webkit-details-marker]:hidden">
-            <span className="label shrink-0">{String(index + 1).padStart(2, "0")}</span>
+            <span className="num shrink-0">{String(index + 1).padStart(2, "0")}</span>
             <span className="display flex-1 text-xl leading-snug transition-colors group-hover:text-primary">
               {item.title}
             </span>

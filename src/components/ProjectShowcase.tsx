@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { Project } from "@/lib/content";
 import { CATEGORY_ORDER, splitOrg, type ProjectCategory } from "@/lib/site";
+import { SectionLabel } from "./SectionLabel";
 
 function headline(metrics: string[]): string {
   return metrics.find((m) => /[%→]/.test(m)) ?? metrics[0] ?? "";
@@ -30,7 +31,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
       <div className="wrap py-16 md:py-20">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="label">01 / Selected work</p>
+            <SectionLabel index="01">Selected work</SectionLabel>
             <h2 className="display mt-3 text-5xl md:text-6xl">Case studies</h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
@@ -59,10 +60,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
               </button>
             );
           })}
-          <span
-            className="ml-auto font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground"
-            aria-live="polite"
-          >
+          <span className="num ml-auto" aria-live="polite">
             {list.length} shown
           </span>
         </div>
@@ -81,7 +79,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
                     params={{ slug: project.slug }}
                     className="group grid gap-5 py-8 md:grid-cols-[52px_1fr_230px] md:gap-8"
                   >
-                    <span className="label pt-1.5">{project.num}</span>
+                    <span className="num pt-1.5">{project.num}</span>
 
                     <div className="min-w-0">
                       <p className="label flex flex-wrap items-center gap-x-2 gap-y-1">

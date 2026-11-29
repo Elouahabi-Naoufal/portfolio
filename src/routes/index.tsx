@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Hero } from "@/components/Hero";
 import { ProcessSection } from "@/components/ProcessSection";
 import { ProjectShowcase } from "@/components/ProjectShowcase";
+import { SectionLabel } from "@/components/SectionLabel";
 import { Skills } from "@/components/Skills";
 import { getProjects, groupByCategory } from "@/lib/content";
 import { CATEGORIES, CATEGORY_ORDER, canonicalLink, EXPLORING, SITE, splitOrg } from "@/lib/site";
@@ -49,7 +50,7 @@ function Index() {
         <div className="wrap py-16 md:py-20">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="label">04 / Archive</p>
+              <SectionLabel index="04">Archive</SectionLabel>
               <h2 className="display mt-3 text-5xl md:text-6xl">Everything else</h2>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
@@ -64,7 +65,7 @@ function Index() {
               return (
                 <div key={group.category}>
                   <div className="flex items-baseline gap-4 border-t border-border pt-4">
-                    <span className="label">{meta.index}</span>
+                    <span className="num">{meta.index}</span>
                     <h3 className="display text-2xl">{group.category}</h3>
                     <span className="label ml-auto">
                       {group.items.length} {group.items.length === 1 ? "project" : "projects"}
@@ -81,7 +82,7 @@ function Index() {
                           className="group block py-4"
                         >
                           <div className="flex items-baseline gap-3">
-                            <span className="label shrink-0">{project.num}</span>
+                            <span className="num shrink-0">{project.num}</span>
                             <span className="display text-lg leading-snug transition-colors group-hover:text-primary">
                               {project.title}
                             </span>
@@ -114,14 +115,14 @@ function Index() {
 
       <section className="border-b border-border">
         <div className="wrap py-16 md:py-20">
-          <p className="label">05 / Currently</p>
+          <SectionLabel index="05">Currently</SectionLabel>
           <h2 className="display mt-3 text-5xl md:text-6xl">On the desk</h2>
           <div className="mt-12 grid gap-10 md:grid-cols-3">
             {EXPLORING.map((item, index) => (
               <div key={item.label} className="border-t border-border pt-4">
                 <div className="flex items-baseline justify-between">
                   <h3 className="display text-2xl">{item.label}</h3>
-                  <span className="label">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="num">{String(index + 1).padStart(2, "0")}</span>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
               </div>
@@ -133,7 +134,7 @@ function Index() {
       <section className="wrap py-20 md:py-28">
         <div className="grid items-end gap-10 border-t border-border pt-10 md:grid-cols-[1fr_auto]">
           <div>
-            <p className="label">06 / Next</p>
+            <SectionLabel index="06">Next</SectionLabel>
             <h2 className="display mt-3 text-5xl leading-[0.95] md:text-7xl">
               Let&rsquo;s build something
               <br />

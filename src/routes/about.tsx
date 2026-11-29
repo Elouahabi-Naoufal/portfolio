@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CvDownloadButton } from "@/components/CvDownloadButton";
+import { SectionLabel } from "@/components/SectionLabel";
 import { canonicalLink, SITE, TOOLKIT } from "@/lib/site";
 
 export const Route = createFileRoute("/about")({
@@ -57,7 +58,7 @@ function About() {
           </aside>
 
           <div className="md:col-span-8">
-            <p className="label">About / 01</p>
+            <SectionLabel index="01">About</SectionLabel>
             <h1 className="display mt-3 text-6xl leading-[0.95] md:text-7xl">
               Hi, I&rsquo;m <em className="italic text-primary">Naoufal</em>.
             </h1>
@@ -102,7 +103,7 @@ function About() {
         <div className="wrap py-16 md:py-20">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="label">02 / Toolkit</p>
+              <SectionLabel index="02">Toolkit</SectionLabel>
               <h2 className="display mt-3 text-5xl">Tools I actually use</h2>
             </div>
             <p className="max-w-sm text-sm text-muted-foreground">
@@ -115,7 +116,7 @@ function About() {
               <div key={group.group} className="border-t border-border pt-4">
                 <div className="flex items-baseline justify-between">
                   <h3 className="display text-2xl">{group.group}</h3>
-                  <span className="label">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="num">{String(index + 1).padStart(2, "0")}</span>
                 </div>
                 <ul className="mt-4 grid grid-cols-2 gap-x-6">
                   {group.items.map((item) => (

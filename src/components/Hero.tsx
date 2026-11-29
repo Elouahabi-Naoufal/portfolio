@@ -9,7 +9,7 @@ export function Hero() {
           <div className="flex items-center gap-4">
             <span className="label whitespace-nowrap">Portfolio · 2026</span>
             <span className="h-px flex-1 bg-border" aria-hidden />
-            <span className="label whitespace-nowrap">N° 01</span>
+            <span className="num whitespace-nowrap">N° 01</span>
           </div>
 
           <p className="label mt-12">
@@ -39,7 +39,7 @@ export function Hero() {
 
           <div className="mt-12 flex flex-wrap gap-x-10 gap-y-3 border-t border-border pt-5">
             <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em]">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
               Open to PFE / junior roles
             </p>
             <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
@@ -71,7 +71,7 @@ export function Hero() {
                 className="flex items-baseline justify-between border-b border-border py-3 last:border-0"
               >
                 <dt className="label">{fact.label}</dt>
-                <dd className="display text-2xl leading-none">{fact.value}</dd>
+                <dd className="display text-2xl leading-none text-primary">{fact.value}</dd>
               </div>
             ))}
           </dl>

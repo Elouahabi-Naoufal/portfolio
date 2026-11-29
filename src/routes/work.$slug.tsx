@@ -5,7 +5,6 @@ import { Deliverables } from "@/components/Deliverables";
 import { getProject, getProjects } from "@/lib/content";
 import { renderMd } from "@/lib/markdown";
 import { canonicalLink, splitOrg } from "@/lib/site";
-
 export const Route = createFileRoute("/work/$slug")({
   loader: async ({ params }) => {
     const [project, projects] = await Promise.all([getProject(params.slug), getProjects()]);
@@ -59,7 +58,7 @@ function Section({
   return (
     <section id={id} className="scroll-mt-24 border-t border-border pt-6">
       <div className="flex items-baseline gap-4">
-        <span className="label">{index}</span>
+        <span className="num">{index}</span>
         <h2 className="display text-3xl">{title}</h2>
       </div>
       <div className="mt-5">{children}</div>
@@ -181,7 +180,7 @@ function CaseStudy() {
               <dl className="grid border-t border-border sm:grid-cols-2">
                 {project.metrics.map((metric, index) => (
                   <div key={metric} className="flex gap-4 border-b border-border py-4 sm:pr-6">
-                    <span className="label shrink-0">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="num shrink-0">{String(index + 1).padStart(2, "0")}</span>
                     <dd className="text-sm leading-relaxed">{metric}</dd>
                   </div>
                 ))}
@@ -206,7 +205,7 @@ function CaseStudy() {
                     key={feature}
                     className="flex gap-4 border-b border-border py-3.5 text-sm leading-relaxed"
                   >
-                    <span className="label shrink-0">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="num shrink-0">{String(index + 1).padStart(2, "0")}</span>
                     <span>{feature}</span>
                   </li>
                 ))}

@@ -32,26 +32,28 @@
 }
 
 :root {
-  /* Warm paper, black ink, one rust accent. Nothing else. */
+  /* Warm paper, ink, navy primary sampled from the portrait, rust secondary. */
   --background: #f4f1e9;
   --foreground: #17140f;
   --card: #faf8f2;
   --card-foreground: #17140f;
   --popover: #faf8f2;
   --popover-foreground: #17140f;
-  --primary: #a33a1c;
-  --primary-foreground: #faf8f2;
+  /* Navy read from the suit in public/photos/naoufal.png (#182840 → lifted). */
+  --primary: #1b3559;
+  --primary-foreground: #f7f5ef;
   --secondary: #e9e3d7;
   --secondary-foreground: #17140f;
   --muted: #e9e3d7;
   --muted-foreground: #6b6357;
-  --accent: #1f4b3c;
-  --accent-foreground: #f4f1e9;
+  /* Rust — the secondary voice: numerals, marks, status. */
+  --accent: #a33a1c;
+  --accent-foreground: #faf8f2;
   --destructive: #9a2f22;
   --destructive-foreground: #faf8f2;
   --border: #d6cfc0;
   --input: #c9c1b0;
-  --ring: #a33a1c;
+  --ring: #1b3559;
   --radius: 0.125rem;
 }
 
@@ -62,19 +64,19 @@
   --card-foreground: #ece7db;
   --popover: #1a1815;
   --popover-foreground: #ece7db;
-  --primary: #e06a45;
+  --primary: #8fb0dd;
   --primary-foreground: #131210;
   --secondary: #232019;
   --secondary-foreground: #ece7db;
   --muted: #232019;
   --muted-foreground: #a49b8b;
-  --accent: #82b9a3;
+  --accent: #e0784f;
   --accent-foreground: #131210;
   --destructive: #e07a6a;
   --destructive-foreground: #131210;
   --border: #35312a;
   --input: #423d34;
-  --ring: #e06a45;
+  --ring: #8fb0dd;
 }
 
 @layer base {
@@ -130,6 +132,17 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted-foreground);
+}
+
+/* Orange is the secondary voice: numerals, counts and status marks only. */
+@utility num {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
 }
 
 @utility display {

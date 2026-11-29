@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { SectionLabel } from "@/components/SectionLabel";
 import { getArticles } from "@/lib/content";
 import { canonicalLink, formatDate } from "@/lib/site";
 
@@ -28,7 +29,7 @@ function BlogList() {
     <section className="wrap py-14 md:py-20">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="label">Writing / 01</p>
+          <SectionLabel index="01">Writing</SectionLabel>
           <h1 className="display mt-3 text-6xl md:text-7xl">Notes</h1>
         </div>
         <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">

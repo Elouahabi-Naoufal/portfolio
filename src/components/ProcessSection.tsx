@@ -1,3 +1,5 @@
+import { SectionLabel } from "./SectionLabel";
+
 const SERVICES = [
   {
     title: "Data engineering",
@@ -29,7 +31,7 @@ export function ProcessSection() {
       <div className="wrap py-16 md:py-20">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="label">03 / How I work</p>
+            <SectionLabel index="03">How I work</SectionLabel>
             <h2 className="display mt-3 text-5xl md:text-6xl">Scope &amp; method</h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
@@ -41,7 +43,7 @@ export function ProcessSection() {
         <div className="mt-12 grid gap-10 md:grid-cols-3">
           {SERVICES.map((service, index) => (
             <div key={service.title} className="border-t border-border pt-4">
-              <span className="label">{String(index + 1).padStart(2, "0")}</span>
+              <span className="num">{String(index + 1).padStart(2, "0")}</span>
               <h3 className="display mt-3 text-2xl">{service.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{service.text}</p>
               <p className="label mt-5">{service.scope}</p>
@@ -54,7 +56,7 @@ export function ProcessSection() {
           <ol className="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((step) => (
               <li key={step.n} className="flex gap-4">
-                <span className="display text-3xl leading-none text-primary">{step.n}</span>
+                <span className="display text-3xl leading-none text-accent">{step.n}</span>
                 <div>
                   <h3 className="text-sm font-semibold uppercase tracking-[0.06em]">
                     {step.title}

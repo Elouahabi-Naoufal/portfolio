@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ContactForm } from "@/components/ContactForm";
 import { Faq } from "@/components/Faq";
+import { SectionLabel } from "@/components/SectionLabel";
 import { canonicalLink, SITE, SITE_URL } from "@/lib/site";
 
 const STRUCTURED_DATA = {
@@ -48,7 +49,7 @@ function Contact() {
       <section className="wrap py-14 md:py-20">
         <div className="grid gap-14 md:grid-cols-12 md:gap-12">
           <div className="md:col-span-5">
-            <p className="label">Contact / 01</p>
+            <SectionLabel index="01">Contact</SectionLabel>
             <h1 className="display mt-3 text-6xl leading-[0.95] md:text-7xl">
               Let&rsquo;s <em className="italic text-primary">talk.</em>
             </h1>
@@ -103,7 +104,7 @@ function Contact() {
         <div className="wrap py-16 md:py-20">
           <div className="grid gap-10 md:grid-cols-12">
             <div className="md:col-span-4">
-              <p className="label">02 / FAQ</p>
+              <SectionLabel index="02">FAQ</SectionLabel>
               <h2 className="display mt-3 text-4xl">Common questions</h2>
             </div>
             <div className="md:col-span-8">
