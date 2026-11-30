@@ -32,7 +32,7 @@
 }
 
 :root {
-  /* Warm paper, ink, navy primary sampled from the portrait, rust secondary. */
+  /* Warm paper, ink, navy primary sampled from the portrait, moss secondary. */
   --background: #f4f1e9;
   --foreground: #17140f;
   --card: #faf8f2;
@@ -46,9 +46,9 @@
   --secondary-foreground: #17140f;
   --muted: #e9e3d7;
   --muted-foreground: #6b6357;
-  /* Rust — the secondary voice: numerals, marks, status. */
-  --accent: #a33a1c;
-  --accent-foreground: #faf8f2;
+  /* Deep moss — the secondary voice: numerals, marks, status. */
+  --accent: #2b5a44;
+  --accent-foreground: #f7f5ef;
   --destructive: #9a2f22;
   --destructive-foreground: #faf8f2;
   --border: #d6cfc0;
@@ -70,7 +70,7 @@
   --secondary-foreground: #ece7db;
   --muted: #232019;
   --muted-foreground: #a49b8b;
-  --accent: #e0784f;
+  --accent: #8ed0a6;
   --accent-foreground: #131210;
   --destructive: #e07a6a;
   --destructive-foreground: #131210;
@@ -134,7 +134,7 @@
   color: var(--muted-foreground);
 }
 
-/* Orange is the secondary voice: numerals, counts and status marks only. */
+/* Moss green is the secondary voice: numerals, counts and status marks only. */
 @utility num {
   font-family: var(--font-mono);
   font-size: 0.6875rem;

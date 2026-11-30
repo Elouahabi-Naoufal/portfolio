@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Naoufal · N monogram in the site palette: navy from the portrait, rust secondary -->
-  <rect x="2" y="2" width="60" height="60" rx="8" fill="#1b3559" stroke="#0f2038" stroke-width="4"/>
+  <!-- Naoufal · N monogram: navy principal, moss secondary -->
+  <rect x="2" y="2" width="60" height="60" rx="8" fill="#1b3559" stroke="#102138" stroke-width="4"/>
   <!-- N letter -->
   <g fill="#f7f5ef">
     <rect x="14" y="14" width="9" height="36" rx="1"/>
     <polygon points="14,14 23,14 50,42 50,50 41,50 14,22"/>
     <rect x="41" y="14" width="9" height="36" rx="1"/>
   </g>
-  <!-- rust data-node dot -->
-  <circle cx="52" cy="12" r="6" fill="#a33a1c" stroke="#f7f5ef" stroke-width="3"/>
+  <!-- moss data-node dot -->
+  <circle cx="52" cy="12" r="6" fill="#4f9174" stroke="#f7f5ef" stroke-width="3"/>
 </svg>

@@ -32,20 +32,21 @@ Two colours, and they both have jobs.
 rather than black). It carries emphasis: the italic in headlines, links, solid buttons, focus
 rings, pull-quote rules, the active-nav underline and the brand mark.
 
-**Rust is the secondary colour.** It is never decorative — it marks position and status only:
-section index numerals (`01 / Selected work`), row numbers, method step numerals, tool counts,
-the availability dot, the `N° 01` folio. If something is orange, it is a number or a state.
+**Moss green is the secondary colour.** It is never decorative — it marks position and status
+only: section index numerals (`01 / Selected work`), row numbers, method step numerals, tool
+counts, the availability dot, the `N° 01` folio. If something is green, it is a number or a
+state. (It was rust, which read too much like Claude's terracotta.)
 
 | Token          | Light                  | Dark      | Use                      |
 | -------------- | ---------------------- | --------- | ------------------------ |
 | `--background` | `#f4f1e9` (warm paper) | `#131210` | page                     |
 | `--foreground` | `#17140f` (ink)        | `#ece7db` | text                     |
 | `--primary`    | `#1b3559` (navy)       | `#8fb0dd` | emphasis, links, buttons |
-| `--accent`     | `#a33a1c` (rust)       | `#e0784f` | numerals, marks, status  |
+| `--accent`     | `#2b5a44` (moss)       | `#8ed0a6` | numerals, marks, status  |
 | `--muted`      | `#e9e3d7`              | `#232019` | code, panels             |
 | `--border`     | `#d6cfc0`              | `#35312a` | hairlines                |
 
-The favicon follows the same two colours (`public/favicon.svg`: navy tile, rust node).
+The favicon follows the same two colours (`public/favicon.svg`: navy tile, moss node).
 
 Type: **Newsreader** for display (headings are set at weight 400 — a serif headline is a
 statement; a bold serif is a shout), **Inter Tight** for body copy, **JetBrains Mono** for
