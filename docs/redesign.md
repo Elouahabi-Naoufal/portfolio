@@ -42,7 +42,7 @@ state. (It was rust, which read too much like Claude's terracotta.)
 | `--background` | `#f4f1e9` (warm paper) | `#131210` | page                     |
 | `--foreground` | `#17140f` (ink)        | `#ece7db` | text                     |
 | `--primary`    | `#1b3559` (navy)       | `#8fb0dd` | emphasis, links, buttons |
-| `--accent`     | `#2b5a44` (moss)       | `#8ed0a6` | numerals, marks, status  |
+| `--accent`     | `#2e6a4e` (moss)       | `#8ed0a6` | numerals, marks, status  |
 | `--muted`      | `#e9e3d7`              | `#232019` | code, panels             |
 | `--border`     | `#d6cfc0`              | `#35312a` | hairlines                |
 
