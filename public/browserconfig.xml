@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bing / Edge pinned-tile config. Bing's favicon crawler looks for this at /browserconfig.xml. -->
+<browserconfig>
+  <msapplication>
+    <tile>
+      <square150x150logo src="/mstile-150x150.png" />
+      <TileColor>#1b3559</TileColor>
+    </tile>
+  </msapplication>
+</browserconfig>

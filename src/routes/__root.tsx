@@ -77,6 +77,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { name: "author", content: "Naoufal Elouahabi" },
       { name: "theme-color", content: "#f4f1e9" },
+      { name: "msapplication-TileColor", content: "#1b3559" },
+      { name: "msapplication-config", content: "/browserconfig.xml" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -91,6 +93,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon-192x192.png", type: "image/png", sizes: "192x192" },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+      { rel: "manifest", href: "/site.webmanifest" },
     ],
   }),
   shellComponent: RootShell,
