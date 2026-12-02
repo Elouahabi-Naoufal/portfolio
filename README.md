@@ -12,8 +12,8 @@
   <h3 align="center">Portfolio</h3>
 
   <p align="center">
-    Personal developer portfolio built with TanStack Start, React and Tailwind, with content
-    managed in PocketBase and a static fallback baked into the repository.
+    Personal developer portfolio built with TanStack Start, React and Tailwind, with every visible
+    element managed in PocketBase.
     <br />
     <a href="https://github.com/Elouahabi-Naoufal/portfolio"><strong>Explore the source »</strong></a>
     <br />
@@ -74,20 +74,13 @@ Pages:
 ### Content pipeline
 
 PocketBase is the source of truth. Every route loader reads it through one module,
-[`src/lib/content.ts`](src/lib/content.ts), which has a public default host and does not depend on
-a build-time `VITE_POCKETBASE_URL`. That was the earlier bug: the variable was only injected
-server-side, so client-side navigation fell back to stale hardcoded data and article pages
-rendered blank.
+[`src/lib/content.ts`](src/lib/content.ts), which talks to the public PocketBase host and throws on
+failure. There is no bundled snapshot and no default content: what renders is always what the CMS
+holds. If PocketBase cannot be reached, the route shows an error state with a retry button.
 
-If PocketBase cannot be reached, the loader logs a warning and returns the bundled snapshot in
-`src/content/snapshot.json`, so the site never renders empty. Refresh the snapshot after editing
-content in the database:
-
-```sh
-npm run sync
-```
-
-There is no duplicated project data in the repository beyond that generated snapshot.
+Page copy, section order and visibility, navigation, footer, SEO metadata, logo, favicon and colour
+tokens all live in the `settings`, `navigation`, `pages` and `sections` collections. There is no
+duplicated content in the repository and no sync step.
 
 The app ships with a multi-stage Dockerfile and a compose file that exposes it on port `3210`.
 
@@ -110,7 +103,7 @@ The app ships with a multi-stage Dockerfile and a compose file that exposes it o
 ### Prerequisites
 
 - Node.js 20+ and npm
-- Optional: a PocketBase instance for dynamic content
+- A PocketBase instance with the CMS collections (required)
 
 ### Installation
 
@@ -127,13 +120,13 @@ The app ships with a multi-stage Dockerfile and a compose file that exposes it o
    npm install
    ```
 
-3. Optionally point the site at PocketBase
+3. Point the site at PocketBase
 
    ```sh
    export VITE_POCKETBASE_URL="https://your-pocketbase-host"
    ```
 
-   Without it, the static content is used and the site works offline.
+   Use `http://127.0.0.1:8090` for a local instance. Content cannot load without it.
 
 4. Start the development server
 
@@ -163,23 +156,20 @@ The site will be available on <http://localhost:3210>.
 
 - Browse projects from the home page and open a case study from its row.
 - The `/cv` route serves the CV viewer; `/contact` lists contact details.
-- When PocketBase is configured, editing a published `projects` record updates the site after
-  the loader cache expires. Unpublished records are hidden.
+- When PocketBase is configured, editing a published `projects` record updates the site on the
+  next request. Unpublished records are hidden.
 - **Portrait image:** upload it to the `profile` record (`photo`) and fill `photoAlt`,
   `photoTitle` and `photoCaption`. The alt/title are emitted on the `<img>`, the caption is
   shown under the portrait, and the same image becomes `og:image` / `twitter:image` for search
   engines and social previews. `scripts/add-image-fields.mjs` creates those fields on an
   existing instance.
-- **Profile copy is CMS-driven:** the hero headline, intro, availability line, work preference,
-  "currently" note, portrait badge, about quote, focus and contact response time are all
-  `profile` fields — edit them in PocketBase, no redeploy.
+- **Everything visible is CMS-driven:** `profile` holds identity and portrait; `pages` holds page
+  SEO/header copy; `sections` holds per-section copy, order and visibility (including `hero`);
+  `navigation` holds header/footer links; `settings` holds site name, SEO defaults, logo, favicon,
+  footer lines and colour tokens. Edit them in PocketBase, no redeploy.
 - **Hero counters are live:** Projects / Internships / Essays are computed from the published
   records in `projects`, `experience` and `articles` on every request (no polling, no
   hardcoded numbers).
-- Refresh the bundled fallback snapshot after content changes:
-  ```sh
-  npm run sync
-  ```
 
 Available scripts:
 
@@ -188,7 +178,6 @@ Available scripts:
 | `npm run dev`     | Development server                                  |
 | `npm run build`   | Production build                                    |
 | `npm run preview` | Preview the build                                   |
-| `npm run sync`    | Refresh `src/content/snapshot.json` from PocketBase |
 | `npm run lint`    | ESLint                                              |
 | `npm run format`  | Prettier                                            |
 | `npm test`        | Vitest                                              |
@@ -198,14 +187,14 @@ Available scripts:
 ## Roadmap
 
 - [x] Home, case study, about, CV, contact and policy pages
-- [x] PocketBase-backed content with a generated fallback snapshot
+- [x] PocketBase-backed content with every visible element editable (settings, navigation, pages, sections)
 - [x] Docker image and compose deployment
 - [x] Restrained editorial redesign (warm paper, serif display, printed-index layout)
 - [x] Single content layer shared by server and client — no silent fallback on navigation
 - [x] Light/dark theming with system preference and persistence
-- [x] Favicon declared in formats Google Search supports
+- [x] CMS-managed favicon, logo and theme colours
 - [ ] Add real screenshots for projects that have public repositories
-- [ ] Expand automated tests around the content fallback path
+- [ ] Expand automated tests around the content and CMS data path
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

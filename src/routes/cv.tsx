@@ -1,48 +1,43 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { CustomSection } from "@/components/Blocks";
+import { SectionLabel } from "@/components/SectionLabel";
 import { downloadPdf } from "@/lib/download";
 import {
   getCvs,
-  getExperience,
+  getPage,
   getProfile,
-  getProjects,
-  getSkills,
-  type Experience,
-  type Profile,
-  type SkillGroup,
+  getSections,
+  sectionIndex,
+  visibleSections,
+  type Section,
 } from "@/lib/content";
 import { canonicalLink } from "@/lib/site";
 
 export const Route = createFileRoute("/cv")({
   loader: async () => {
-    const [cvs, projects, profile, skills, experience] = await Promise.all([
+    const [cvs, profile, page, sections] = await Promise.all([
       getCvs(),
-      getProjects(),
       getProfile(),
-      getSkills(),
-      getExperience(),
+      getPage("cv"),
+      getSections("cv"),
     ]);
-    return { cvs, projects, profile, skills, experience };
+    return { cvs, profile, page, sections };
   },
-  staleTime: 60_000,
-  head: () => ({
-    meta: [
-      { title: "CV — Naoufal Elouahabi" },
-      {
-        name: "description",
-        content:
-          "Résumé of Naoufal Elouahabi, 5th-year student at EMSI (IIR) — Data Science & Artificial Intelligence.",
-      },
-      { property: "og:title", content: "CV — Naoufal Elouahabi" },
-      {
-        property: "og:description",
-        content: "Experience, projects and skills in data and AI engineering.",
-      },
-      { property: "og:type", content: "profile" },
-      { name: "twitter:card", content: "summary" },
-    ],
-    links: [canonicalLink("/cv")],
-  }),
+  head: ({ loaderData }) => {
+    const page = loaderData?.page;
+    return {
+      meta: [
+        { title: page?.seoTitle ?? "" },
+        { name: "description", content: page?.seoDescription ?? "" },
+        { property: "og:title", content: page?.seoTitle ?? "" },
+        { property: "og:description", content: page?.seoDescription ?? "" },
+        { property: "og:type", content: "profile" },
+        { name: "twitter:card", content: "summary" },
+      ],
+      links: [canonicalLink("/cv")],
+    };
+  },
   component: CV,
 });
 
@@ -53,11 +48,59 @@ const FILENAMES: Record<string, string> = {
 };
 
 function CV() {
-  const { cvs, projects, profile, skills, experience } = Route.useLoaderData();
+  const { cvs, profile, sections } = Route.useLoaderData();
   const [language, setLanguage] = useState<"en" | "fr">("en");
 
+  const ordered = visibleSections(sections);
+  const indices = sectionIndex(ordered);
+
+  return (
+    <>
+      {ordered.map((section) =>
+        section.key === "viewer" ? (
+          <CvViewer
+            key={section.id}
+            cvs={cvs}
+            profile={profile}
+            section={section}
+            index={indices.get(section.key) ?? ""}
+            language={language}
+            setLanguage={setLanguage}
+          />
+        ) : (
+          <CustomSection key={section.id} section={section} />
+        ),
+      )}
+    </>
+  );
+}
+
+function CvViewer({
+  cvs,
+  profile,
+  section,
+  index,
+  language,
+  setLanguage,
+}: {
+  cvs: { en?: string; fr?: string };
+  profile: { name: string; email: string };
+  section: Section;
+  index: string;
+  language: "en" | "fr";
+  setLanguage: (value: "en" | "fr") => void;
+}) {
   if (!cvs.en && !cvs.fr) {
-    return <HtmlCv profile={profile} skills={skills} experience={experience} projects={projects} />;
+    return (
+      <section className="wrap py-10 md:py-14">
+        <Link to="/" className="label transition-colors hover:text-foreground">
+          ← Back
+        </Link>
+        <SectionLabel index={index}>{section.eyebrow}</SectionLabel>
+        <h1 className="display mt-3 text-5xl md:text-6xl">{section.title}</h1>
+        <p className="mt-6 text-muted-foreground">No CV has been uploaded yet.</p>
+      </section>
+    );
   }
 
   const active = (cvs[language] ? language : cvs.en ? "en" : "fr") as "en" | "fr";
@@ -70,7 +113,10 @@ function CV() {
           <Link to="/" className="label transition-colors hover:text-foreground">
             ← Back
           </Link>
-          <h1 className="display mt-3 text-5xl md:text-6xl">Résumé</h1>
+          <div className="mt-3">
+            <SectionLabel index={index}>{section.eyebrow}</SectionLabel>
+          </div>
+          <h1 className="display mt-3 text-5xl md:text-6xl">{section.title}</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -114,9 +160,12 @@ function CV() {
         <aside className="text-sm">
           <p className="label">Viewing</p>
           <p className="mt-1">{LABELS[active]} CV</p>
-          <p className="mt-4 leading-relaxed text-muted-foreground">
-            One page. Switch language with the buttons above, or open the PDF in a new tab.
-          </p>
+          {section.body ? (
+            <div
+              className="prose mt-4 leading-relaxed text-muted-foreground"
+              dangerouslySetInnerHTML={{ __html: section.body }}
+            />
+          ) : null}
           <a href={src} target="_blank" rel="noreferrer" className="link mt-4 inline-block">
             Open PDF ↗
           </a>
@@ -126,81 +175,6 @@ function CV() {
           </a>
         </aside>
       </div>
-    </section>
-  );
-}
-
-/** Printed fallback if the database holds no PDFs at all. */
-function HtmlCv({
-  profile,
-  skills,
-  experience,
-  projects,
-}: {
-  profile: Profile;
-  skills: SkillGroup[];
-  experience: Experience[];
-  projects: Array<{ slug: string; title: string; org: string; summary: string }>;
-}) {
-  const groups = [...skills].sort((a, b) => a.order - b.order);
-  const jobs = [...experience].sort((a, b) => a.order - b.order);
-
-  return (
-    <section className="wrap py-12">
-      <div className="flex flex-wrap items-baseline justify-between gap-3 print:hidden">
-        <Link to="/" className="label">
-          ← Back
-        </Link>
-        <button type="button" onClick={() => window.print()} className="btn">
-          Print / save as PDF
-        </button>
-      </div>
-
-      <article className="mt-8 max-w-3xl">
-        <h1 className="display text-6xl">{profile.name}</h1>
-        <p className="label mt-3">
-          {profile.title} · {profile.location} · {profile.email}
-        </p>
-
-        <h2 className="display mt-10 border-t border-border pt-4 text-3xl">Experience</h2>
-        <div className="mt-4 space-y-4">
-          {jobs.map((job) => (
-            <div key={`${job.company}-${job.period}`} className="border-b border-border pb-3">
-              <p className="text-base font-semibold">
-                {job.role} — {job.company}
-              </p>
-              <p className="label mt-1">{job.period}</p>
-              <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-                {job.bullets.map((bullet, i) => (
-                  <li key={i}>• {bullet}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        <h2 className="display mt-10 border-t border-border pt-4 text-3xl">Projects</h2>
-        <div className="mt-4 space-y-4">
-          {projects.map((project) => (
-            <div key={project.slug} className="border-b border-border pb-3">
-              <p className="text-base font-semibold">
-                {project.title} — {project.org}
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">{project.summary}</p>
-            </div>
-          ))}
-        </div>
-
-        <h2 className="display mt-10 border-t border-border pt-4 text-3xl">Skills</h2>
-        <div className="mt-4 space-y-2">
-          {groups.map((group) => (
-            <p key={group.category} className="text-sm">
-              <span className="font-semibold">{group.category}:</span>{" "}
-              <span className="text-muted-foreground">{group.items.join(", ")}</span>
-            </p>
-          ))}
-        </div>
-      </article>
     </section>
   );
 }

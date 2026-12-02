@@ -1,14 +1,11 @@
-import snapshot from "@/content/snapshot.json";
 import { isCategory, type ProjectCategory } from "./site";
 
 /**
  * Single content layer for the whole site.
  *
- * PocketBase is the source of truth. The bundled snapshot is only used when
- * the database is unreachable, so a network hiccup never blanks the site.
- * The PocketBase URL has a public default: the browser needs it too, and
- * relying on a build-time VITE_ variable is what made client-side navigation
- * silently fall back to stale hardcoded data.
+ * PocketBase is the only source of truth. There is no bundled snapshot and no
+ * default content: if a collection is unreachable the request fails, so what is
+ * rendered is always what the CMS holds.
  */
 
 export type ApproachStep = { title: string; body: string };
@@ -30,10 +27,7 @@ export type Profile = {
   photoAlt: string;
   photoTitle: string;
   photoCaption: string;
-  /** Editable hero / about / contact copy. */
-  heroHeadline: string;
-  heroHeadlineAccent: string;
-  heroIntro: string;
+  /** Editable about / contact copy. */
   workPreference: string;
   currently: string;
   portraitBadge: string;
@@ -107,20 +101,99 @@ export type Article = {
 
 export type CvFiles = { en?: string; fr?: string };
 
-type Snapshot = {
-  generatedAt: string;
-  profile: Profile;
-  experience: Experience[];
-  skills: SkillGroup[];
-  education: Education[];
-  certifications: Certification[];
-  languages: Language[];
-  projects: Project[];
-  articles: Article[];
-  cvs: CvFiles;
+/** Colour tokens editable from the `settings` collection. */
+export type ThemeColors = {
+  primary: string;
+  accent: string;
+  bg: string;
+  fg: string;
+  muted: string;
+  surface: string;
+  border: string;
 };
 
-const SNAPSHOT = snapshot as unknown as Snapshot;
+export type Settings = {
+  siteName: string;
+  siteTagline: string;
+  seoTitle: string;
+  seoDescription: string;
+  footerNote: string;
+  copyright: string;
+  themeDefault: "system" | "light" | "dark";
+  logo?: string;
+  favicon?: string;
+  ogImage?: string;
+  light: ThemeColors;
+  dark: ThemeColors;
+};
+
+export type NavItem = {
+  id: string;
+  area: "header" | "footer";
+  group: string;
+  label: string;
+  href: string;
+  order: number;
+  visible: boolean;
+  variant: "link" | "button";
+  external: boolean;
+};
+
+export type Page = {
+  key: string;
+  path: string;
+  eyebrow: string;
+  title: string;
+  titleAccent: string;
+  intro: string;
+  body: string;
+  seoTitle: string;
+  seoDescription: string;
+  ogImage?: string;
+  published: boolean;
+};
+
+export type SectionItem = {
+  group?: string;
+  title?: string;
+  text?: string;
+  label?: string;
+  value?: string;
+  href?: string;
+  src?: string;
+  alt?: string;
+};
+
+/** `builtin` renders the component registered for `key`; other types render a content block. */
+export type SectionType =
+  | "builtin"
+  | "text"
+  | "quote"
+  | "stats"
+  | "gallery"
+  | "cta"
+  | "list";
+
+/** One editable section of a page: copy, order, visibility and optional items. */
+export type Section = {
+  id: string;
+  page: string;
+  key: string;
+  type: SectionType;
+  eyebrow: string;
+  title: string;
+  titleAccent: string;
+  intro: string;
+  body: string;
+  ctaLabel: string;
+  ctaHref: string;
+  secondaryLabel: string;
+  secondaryHref: string;
+  items: SectionItem[];
+  order: number;
+  visible: boolean;
+  published: boolean;
+};
 
 const DEFAULT_PB_URL = "https://pb.naoufalelouahabi.com";
 
@@ -146,9 +219,8 @@ function fileUrl(collection: string, record: PbRecord, field: unknown): string |
   return `${pocketBaseUrl()}/api/files/${collection}/${record.id}/${field}`;
 }
 
-const str = (v: unknown, fallback = ""): string => (typeof v === "string" ? v : fallback);
-const num = (v: unknown, fallback = 0): number =>
-  typeof v === "number" ? v : Number.isFinite(Number(v)) ? Number(v) : fallback;
+const str = (v: unknown): string => (typeof v === "string" ? v : "");
+const num = (v: unknown): number => (typeof v === "number" ? v : Number(v) || 0);
 const arr = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
 
@@ -169,9 +241,6 @@ function toProfile(r: PbRecord): Profile {
     photoAlt: str(r["photoAlt"]),
     photoTitle: str(r["photoTitle"]),
     photoCaption: str(r["photoCaption"]),
-    heroHeadline: str(r["heroHeadline"]),
-    heroHeadlineAccent: str(r["heroHeadlineAccent"]),
-    heroIntro: str(r["heroIntro"]),
     workPreference: str(r["workPreference"]),
     currently: str(r["currently"]),
     portraitBadge: str(r["portraitBadge"]),
@@ -233,7 +302,7 @@ function toProject(r: PbRecord): Project {
     category: isCategory(category) ? category : "Data Engineering",
     tags: arr(r["tags"]),
     stack: arr(r["stack"]),
-    cover: str(r["cover"], "paper"),
+    cover: str(r["cover"]),
     featured: r["featured"] === true,
     github: str(r["github"]),
     ...(coverImage ? { coverImage } : {}),
@@ -268,123 +337,243 @@ function toArticle(r: PbRecord): Article {
   };
 }
 
-function warn(what: string, error: unknown) {
-  const message = error instanceof Error ? error.message : String(error);
-  console.error(`[content] ${what} unavailable (${message}) — using bundled snapshot`);
+const COLOR = /^(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)|hsla?\([^)]*\)|oklch\([^)]*\))$/;
+const cssColor = (v: unknown): string => {
+  const value = str(v).trim();
+  return COLOR.test(value) ? value : "";
+};
+
+function toSettings(r: PbRecord): Settings {
+  const logo = fileUrl("settings", r, r["logo"]);
+  const favicon = fileUrl("settings", r, r["favicon"]);
+  const ogImage = fileUrl("settings", r, r["ogImage"]);
+  return {
+    siteName: str(r["siteName"]),
+    siteTagline: str(r["siteTagline"]),
+    seoTitle: str(r["seoTitle"]),
+    seoDescription: str(r["seoDescription"]),
+    footerNote: str(r["footerNote"]),
+    copyright: str(r["copyright"]),
+    themeDefault:
+      r["themeDefault"] === "light" || r["themeDefault"] === "dark" ? r["themeDefault"] : "system",
+    ...(logo ? { logo } : {}),
+    ...(favicon ? { favicon } : {}),
+    ...(ogImage ? { ogImage } : {}),
+    light: {
+      primary: cssColor(r["colorPrimary"]),
+      accent: cssColor(r["colorAccent"]),
+      bg: cssColor(r["colorBg"]),
+      fg: cssColor(r["colorFg"]),
+      muted: cssColor(r["colorMuted"]),
+      surface: cssColor(r["colorSurface"]),
+      border: cssColor(r["colorBorder"]),
+    },
+    dark: {
+      primary: cssColor(r["darkPrimary"]),
+      accent: cssColor(r["darkAccent"]),
+      bg: cssColor(r["darkBg"]),
+      fg: cssColor(r["darkFg"]),
+      muted: cssColor(r["darkMuted"]),
+      surface: cssColor(r["darkSurface"]),
+      border: cssColor(r["darkBorder"]),
+    },
+  };
 }
 
-/** Generic reader: fetch a sorted collection, map it, fall back to the snapshot. */
-async function readList<T>(
-  name: string,
-  query: string,
-  map: (r: PbRecord) => T,
-  fallback: T[],
-): Promise<T[]> {
-  try {
-    const items = await list(name, query);
-    if (!items.length) throw new Error("no records");
-    return items.map(map);
-  } catch (error) {
-    warn(name, error);
-    return fallback;
-  }
+function toNav(r: PbRecord): NavItem {
+  return {
+    id: r.id,
+    area: r["area"] === "footer" ? "footer" : "header",
+    group: str(r["group"]),
+    label: str(r["label"]),
+    href: str(r["href"]),
+    order: num(r["order"]),
+    visible: r["visible"] !== false,
+    variant: r["variant"] === "button" ? "button" : "link",
+    external: r["external"] === true,
+  };
+}
+
+function toPage(r: PbRecord): Page {
+  const ogImage = fileUrl("pages", r, r["ogImage"]);
+  return {
+    key: str(r["key"]),
+    path: str(r["path"]),
+    eyebrow: str(r["eyebrow"]),
+    title: str(r["title"]),
+    titleAccent: str(r["titleAccent"]),
+    intro: str(r["intro"]),
+    body: str(r["body"]),
+    seoTitle: str(r["seoTitle"]),
+    seoDescription: str(r["seoDescription"]),
+    ...(ogImage ? { ogImage } : {}),
+    published: r["published"] !== false,
+  };
+}
+
+const SECTION_TYPES: SectionType[] = [
+  "builtin",
+  "text",
+  "quote",
+  "stats",
+  "gallery",
+  "cta",
+  "list",
+];
+
+function toSection(r: PbRecord): Section {
+  const type = r["type"];
+  return {
+    id: r.id,
+    page: str(r["page"]),
+    key: str(r["key"]),
+    type: SECTION_TYPES.includes(type as SectionType) ? (type as SectionType) : "builtin",
+    eyebrow: str(r["eyebrow"]),
+    title: str(r["title"]),
+    titleAccent: str(r["titleAccent"]),
+    intro: str(r["intro"]),
+    body: str(r["body"]),
+    ctaLabel: str(r["ctaLabel"]),
+    ctaHref: str(r["ctaHref"]),
+    secondaryLabel: str(r["secondaryLabel"]),
+    secondaryHref: str(r["secondaryHref"]),
+    items: Array.isArray(r["items"]) ? (r["items"] as SectionItem[]) : [],
+    order: num(r["order"]),
+    visible: r["visible"] !== false,
+    published: r["published"] !== false,
+  };
+}
+
+/** Theme CSS from the editable colour tokens (spacing and fonts stay in code). */
+export function themeCss(settings: Settings): string {
+  const declaration = (colors: ThemeColors) =>
+    [
+      ["--primary", colors.primary],
+      ["--accent", colors.accent],
+      ["--background", colors.bg],
+      ["--foreground", colors.fg],
+      ["--muted-foreground", colors.muted],
+      ["--card", colors.surface],
+      ["--border", colors.border],
+    ]
+      .filter(([, value]) => value)
+      .map(([name, value]) => `${name}:${value};`)
+      .join("");
+  return [
+    `:root{${declaration(settings.light)}}`,
+    `.dark{${declaration(settings.dark)}}`,
+  ].join("\n");
+}
+
+/** Runs before paint so the saved/default theme never flashes. */
+export function themeInitScript(themeDefault: Settings["themeDefault"]): string {
+  return `(function(){try{var d=${JSON.stringify(themeDefault)};var t=localStorage.getItem('theme');var dark=t==='dark'||(!t&&(d==='dark'||(d!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches)));document.documentElement.classList.toggle('dark',dark);}catch(e){}})();`;
+}
+
+/** Replaces `{year}` in the editable copyright line. */
+export function formatCopyright(settings: Settings): string {
+  return settings.copyright.replace(/\{year\}/g, String(new Date().getFullYear()));
 }
 
 export async function getProfile(): Promise<Profile> {
-  try {
-    const items = await list("profile", "perPage=1");
-    const record = items[0];
-    if (!record) throw new Error("not found");
-    return toProfile(record);
-  } catch (error) {
-    warn("profile", error);
-    return SNAPSHOT.profile;
-  }
+  const items = await list("profile", "perPage=1");
+  const record = items[0];
+  if (!record) throw new Error("profile: no record");
+  return toProfile(record);
 }
 
-export const getExperience = () =>
-  readList("experience", "perPage=100&sort=order", toExperience, SNAPSHOT.experience);
+const PUBLISHED = encodeURIComponent("published = true");
 
-export const getSkills = () =>
-  readList("skills", "perPage=100&sort=order", toSkill, SNAPSHOT.skills);
+export const getExperience = async (): Promise<Experience[]> =>
+  (await list("experience", `perPage=100&sort=order&filter=${PUBLISHED}`)).map(toExperience);
 
-export const getEducation = () =>
-  readList("education", "perPage=100&sort=order", toEducation, SNAPSHOT.education);
+export const getSkills = async (): Promise<SkillGroup[]> =>
+  (await list("skills", `perPage=100&sort=order&filter=${PUBLISHED}`)).map(toSkill);
 
-export const getCertifications = () =>
-  readList("certifications", "perPage=100&sort=order", toCertification, SNAPSHOT.certifications);
+export const getEducation = async (): Promise<Education[]> =>
+  (await list("education", `perPage=100&sort=order&filter=${PUBLISHED}`)).map(toEducation);
 
-export const getLanguages = () =>
-  readList("languages", "perPage=100&sort=order", toLanguage, SNAPSHOT.languages);
+export const getCertifications = async (): Promise<Certification[]> =>
+  (await list("certifications", `perPage=100&sort=order&filter=${PUBLISHED}`)).map(
+    toCertification,
+  );
+
+export const getLanguages = async (): Promise<Language[]> =>
+  (await list("languages", `perPage=100&sort=order&filter=${PUBLISHED}`)).map(toLanguage);
 
 export async function getProjects(): Promise<Project[]> {
-  try {
-    const items = await list(
-      "projects",
-      `perPage=200&sort=num&filter=${encodeURIComponent("published = true")}`,
-    );
-    if (!items.length) throw new Error("no published records");
-    return items.map(toProject);
-  } catch (error) {
-    warn("projects", error);
-    return SNAPSHOT.projects;
-  }
+  const items = await list("projects", `perPage=200&sort=num&filter=${PUBLISHED}`);
+  return items.map(toProject);
 }
 
 export async function getProject(slug: string): Promise<Project | null> {
-  try {
-    const filter = `slug = ${JSON.stringify(slug)} && published = true`;
-    const items = await list("projects", `perPage=1&filter=${encodeURIComponent(filter)}`);
-    const record = items[0];
-    if (!record) throw new Error("not found");
-    return toProject(record);
-  } catch (error) {
-    warn(`project "${slug}"`, error);
-    return SNAPSHOT.projects.find((p) => p.slug === slug) ?? null;
-  }
+  const filter = encodeURIComponent(`slug = ${JSON.stringify(slug)} && published = true`);
+  const items = await list("projects", `perPage=1&filter=${filter}`);
+  return items[0] ? toProject(items[0]) : null;
 }
 
 export async function getArticles(): Promise<Article[]> {
-  try {
-    const items = await list("articles", "perPage=100&sort=-publishedAt");
-    if (!items.length) throw new Error("no records");
-    return items.map(toArticle);
-  } catch (error) {
-    warn("articles", error);
-    return SNAPSHOT.articles;
-  }
+  const items = await list("articles", `perPage=100&sort=-publishedAt&filter=${PUBLISHED}`);
+  return items.map(toArticle);
 }
 
 export async function getArticle(slug: string): Promise<Article | null> {
-  try {
-    const items = await list(
-      "articles",
-      `perPage=1&filter=${encodeURIComponent(`slug = ${JSON.stringify(slug)}`)}`,
-    );
-    const record = items[0];
-    if (!record) throw new Error("not found");
-    return toArticle(record);
-  } catch (error) {
-    warn(`article "${slug}"`, error);
-    return SNAPSHOT.articles.find((a) => a.slug === slug) ?? null;
-  }
+  const filter = encodeURIComponent(`slug = ${JSON.stringify(slug)} && published = true`);
+  const items = await list("articles", `perPage=1&filter=${filter}`);
+  return items[0] ? toArticle(items[0]) : null;
 }
 
 export async function getCvs(): Promise<CvFiles> {
-  try {
-    const items = await list("cvs", "perPage=20&sort=language");
-    const out: CvFiles = {};
-    for (const r of items) {
-      const language = r["language"];
-      const url = fileUrl("cvs", r, r["pdf"]);
-      if (url && (language === "en" || language === "fr")) out[language] = url;
-    }
-    if (!out.en && !out.fr) throw new Error("no CV files");
-    return out;
-  } catch (error) {
-    warn("CVs", error);
-    return SNAPSHOT.cvs;
+  const items = await list("cvs", "perPage=20&sort=language");
+  const out: CvFiles = {};
+  for (const r of items) {
+    const language = r["language"];
+    const url = fileUrl("cvs", r, r["pdf"]);
+    if (url && (language === "en" || language === "fr")) out[language] = url;
   }
+  return out;
+}
+
+export async function getSettings(): Promise<Settings> {
+  const items = await list("settings", "perPage=1");
+  const record = items[0];
+  if (!record) throw new Error("settings: no record");
+  return toSettings(record);
+}
+
+export async function getNavigation(): Promise<NavItem[]> {
+  return (await list("navigation", "perPage=200&sort=order")).map(toNav);
+}
+
+export async function getPages(): Promise<Page[]> {
+  return (await list("pages", `perPage=100&sort=key&filter=${PUBLISHED}`)).map(toPage);
+}
+
+export async function getPage(key: string): Promise<Page | null> {
+  const filter = encodeURIComponent(`key = ${JSON.stringify(key)} && published = true`);
+  const items = await list("pages", `perPage=1&filter=${filter}`);
+  return items[0] ? toPage(items[0]) : null;
+}
+
+/** Every published section of a page, in edited order. */
+export async function getSections(page: string): Promise<Section[]> {
+  const filter = encodeURIComponent(
+    `page = ${JSON.stringify(page)} && published = true`,
+  );
+  const items = await list("sections", `perPage=200&sort=order&filter=${filter}`);
+  return items.map(toSection);
+}
+
+/** Sections that should actually render, in order. */
+export function visibleSections(sections: Section[]): Section[] {
+  return sections.filter((section) => section.visible).sort((a, b) => a.order - b.order);
+}
+
+/** Zero-padded index for the section label, based on its rendered position. */
+export function sectionIndex(sections: Section[]): Map<string, string> {
+  return new Map(
+    sections.map((section, index) => [section.key, String(index + 1).padStart(2, "0")]),
+  );
 }
 
 export type ArchiveGroup = {

@@ -12,7 +12,13 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Header, Footer } from "../components/SiteChrome";
-import { getProfile } from "../lib/content";
+import {
+  getNavigation,
+  getProfile,
+  getSettings,
+  themeCss,
+  themeInitScript,
+} from "../lib/content";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -66,47 +72,62 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  loader: async () => ({ profile: await getProfile() }),
-  head: ({ loaderData }) => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      {
-        title: `${loaderData?.profile?.name ?? "Naoufal Elouahabi"} — ${loaderData?.profile?.title ?? "Data & AI engineer"}`,
-      },
-      {
-        name: "description",
-        content:
-          loaderData?.profile?.heroIntro ??
-          "Portfolio of Naoufal Elouahabi — Data Science & AI student at EMSI Tanger. Data pipelines, entity resolution and ML systems.",
-      },
-      { name: "author", content: loaderData?.profile?.name ?? "Naoufal Elouahabi" },
-      { name: "theme-color", content: "#f4f1e9" },
-      { name: "msapplication-TileColor", content: "#1b3559" },
-      { name: "msapplication-config", content: "/browserconfig.xml" },
-      ...(loaderData?.profile?.photo
-        ? [
-            { property: "og:image", content: loaderData.profile.photo },
-            { name: "twitter:image", content: loaderData.profile.photo },
-          ]
-        : []),
-    ],
-    links: [
-      { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap",
-      },
-      { rel: "icon", href: "/favicon.ico", sizes: "any" },
-      { rel: "icon", href: "/favicon-96x96.png", type: "image/png", sizes: "96x96" },
-      { rel: "icon", href: "/favicon-192x192.png", type: "image/png", sizes: "192x192" },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
-      { rel: "manifest", href: "/site.webmanifest" },
-    ],
-  }),
+  loader: async () => {
+    const [profile, settings, navigation] = await Promise.all([
+      getProfile(),
+      getSettings(),
+      getNavigation(),
+    ]);
+    return { profile, settings, navigation };
+  },
+  head: ({ loaderData }) => {
+    const profile = loaderData?.profile;
+    const settings = loaderData?.settings;
+    if (!profile || !settings) return {};
+    const title = settings.seoTitle;
+    const description = settings.seoDescription;
+    const image = settings.ogImage;
+
+    const iconLinks = settings.favicon
+      ? [
+          { rel: "icon", href: settings.favicon },
+          { rel: "apple-touch-icon", href: settings.favicon },
+        ]
+      : [];
+
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { title },
+        { name: "description", content: description },
+        { name: "author", content: profile?.name ?? settings.siteName },
+        { name: "theme-color", content: settings.light.bg },
+        { name: "msapplication-TileColor", content: settings.light.primary },
+        { name: "msapplication-config", content: "/browserconfig.xml" },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        ...(image
+          ? [
+              { property: "og:image", content: image },
+              { name: "twitter:image", content: image },
+            ]
+          : []),
+      ],
+      links: [
+        { rel: "stylesheet", href: appCss },
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap",
+        },
+        ...iconLinks,
+      ],
+      styles: [{ children: themeCss(settings) }],
+      scripts: [{ children: themeInitScript(settings.themeDefault) }],
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -117,12 +138,6 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}})();",
-          }}
-        />
         <HeadContent />
       </head>
       <body>
@@ -135,7 +150,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const { profile } = Route.useLoaderData();
+  const { profile, settings, navigation } = Route.useLoaderData();
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -145,11 +160,11 @@ function RootComponent() {
       >
         Skip to content
       </a>
-      <Header profile={profile} />
+      <Header profile={profile} settings={settings} nav={navigation} />
       <main id="main">
         <Outlet />
       </main>
-      <Footer profile={profile} />
+      <Footer profile={profile} settings={settings} nav={navigation} />
     </QueryClientProvider>
   );
 }

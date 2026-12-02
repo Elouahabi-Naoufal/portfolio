@@ -1,102 +1,60 @@
-# Refactor — content layer and presentation
+# Content layer and CMS
 
-## The bug that made the backend look broken
+## Source of truth
 
-Symptoms reported: "some things do not appear", and project/article content seemed stale.
+PocketBase is the only source of truth. Every route loader reads it through one module,
+[`src/lib/content.ts`](../src/lib/content.ts), which uses the PocketBase JS SDK and throws on
+failure. There is no bundled snapshot, no default content and no warning-and-continue path: what
+renders is always what the CMS holds. If the API is unreachable, the route shows an error state
+with a retry button.
 
-Cause: the PocketBase URL was read from `VITE_POCKETBASE_URL`, which the build injects into the
-**server** bundle only. `src/lib/pb.ts` read it like this:
+## Collections
 
-```ts
-if (typeof process !== "undefined") {
-  const runtime = process.env?.VITE_POCKETBASE_URL ?? process.env?.PUBLIC_POCKETBASE_URL;
-  if (runtime) return runtime.trim() || undefined;
-}
-return (import.meta.env?.VITE_POCKETBASE_URL as string | undefined)?.trim() || undefined;
-```
+| Collection | Responsibility |
+| --- | --- |
+| `profile` | identity, contact details, summary, soft skills, portrait + image metadata |
+| `experience`, `projects`, `articles`, `cvs` | structured content and case studies |
+| `skills`, `education`, `certifications`, `languages` | CV building blocks |
+| `settings` | site name, SEO defaults, logo, favicon, OG image, footer lines, default theme, colour tokens (light + dark) |
+| `navigation` | header/footer links: label, href, order, visibility, variant |
+| `pages` | page key/path, header copy, SEO and optional rich body |
+| `sections` | per-page section copy, order, visibility and type |
 
-On the server `process.env` exists, so SSR fetched live data. In the browser, `process` is
-undefined, `import.meta.env.VITE_POCKETBASE_URL` was not defined either, so `resolveUrl()` returned
-`undefined`. `client()` then returned `null` and every fetch bailed out to the hardcoded arrays.
+Every content collection has a `published` boolean. Articles also keep their `status`.
 
-Consequences:
+## Sections drive the pages
 
-1. **Client-side navigation silently showed the snapshot of months ago** while the initial SSR
-   paint showed current data. Two different sources of truth, one page.
-2. **Blog articles rendered blank.** `src/routes/blog.$slug.tsx` had no static fallback at all —
-   `fetchPublishedArticle()` returned `null` on the client, so `ArticlePage` early-returned `null`.
-3. **Categories were duplicated.** The database stores `category`, but the old code also kept a
-   hand-maintained `ARCHIVE` map in `src/lib/site.ts` and reconciled the two with `withCategory`.
-   Any drift produced projects that fell into no filter tab.
+`pages` describes a page; `sections` describes what it renders, in what order. A section has a
+`type`:
 
-Verified against production: `https://pb.naoufalelouahabi.com/api/health` returns `200`, the
-`projects` collection has 36 published records, `articles` has 4, `cvs` has 2 — the backend was
-never down.
+- `builtin` — the section `key` maps to a component (`hero`, `work`, `next`, `about`,
+  `experience`, `skills`, `education`, `languages`, `list`, `contact`, `viewer`);
+- `text`, `quote`, `stats`, `gallery`, `cta`, `list` — rendered by `CustomSection`.
 
-## What replaced it
+This means the hero copy, section headings, intros, CTAs, section visibility and section order
+are all editable in the admin. `visibleSections` and `sectionIndex` in `content.ts` produce the
+rendered order and the numbered labels, so reordering in the CMS renumbers the page.
 
-### One content layer — `src/lib/content.ts`
+Custom pages are created in `pages` with `path = /p/<slug>` and rendered by `CustomPage`; their
+sections use `page = <page key>`.
 
-- A **public default host** (`https://pb.naoufalelouahabi.com`), overridable by env var. The
-  browser needs the URL as much as the server does; making it optional was the bug.
-- `getProjects`, `getProject`, `getArticles`, `getArticle`, `getCvs` — typed functions with a
-  `fetch`-based client. The `pocketbase` JS SDK was dropped; these are five GET requests.
-- Each function logs a warning and returns the bundled snapshot on failure, so the site degrades
-  to last-known-good content instead of rendering nothing.
-- Records are normalised in one place (`toProject` / `toArticle`), so the shape the components
-  consume is guaranteed (`metrics`, `features`, `approach` are always arrays).
+## Theme and images
 
-### Generated snapshot — `src/content/snapshot.json`
+`settings` exposes colour tokens for light and dark modes plus logo, favicon and OG image.
+`themeCss` converts the tokens into CSS variables at runtime; spacing and typography stay in
+code. The favicon is uploaded once to `settings.favicon`; the code emits no static icon fallback.
 
-Produced by `npm run sync` (`scripts/sync-content.mjs`). It is the only project/article data in
-the repository. The hand-maintained `src/lib/site.ts` (1300 lines of project objects),
-`src/lib/details.ts` (700 lines of descriptions) and `src/lib/highlights.ts` were deleted —
-duplicating the database was what allowed the client and server to disagree.
-
-### Categories are data, not a lookup table
-
-`PROJECTS`/`ARCHIVE` are gone. Filters are built from what is actually in the data:
-`CATEGORIES` in `src/lib/site.ts` holds only the display order and a one-line blurb; the filter
-bar renders one entry per category that has at least one project, with a count.
-
-### Every route reads it the same way
-
-```ts
-loader: async () => ({ projects: await getProjects() });
-```
-
-Route loaders return plain objects and components call `Route.useLoaderData()`. The previous
-`loaderData` union (live shape vs static shape) is gone.
-
-### Removed dead weight
-
-- 46 unused shadcn/Radix UI primitives (`src/components/ui/*`) and `src/hooks/` — none were
-  imported by any page.
-- `CountUp`, `TypingRoles`, `Reveal`, `SkillsConstellation`, `ProjectCard` — replaced by static
-  markup. Animation that has to be defended is worse than no animation.
-- `scripts/pb-sync.ts` — obsolete: content now flows database → repository, not the reverse.
-
-## Interaction inventory
-
-Everything interactive is either native or explicitly tested. `native` means it is a `<details>`,
-`<a>` or `<button>` with real semantics, so it works without JavaScript.
-
-| Control                         | Mechanism                                                                        |
-| ------------------------------- | -------------------------------------------------------------------------------- |
-| Discipline filter               | `useState` + `aria-pressed`                                                      |
-| Approach steps ("How it works") | native `<details>`                                                               |
-| FAQ                             | native `<details>`                                                               |
-| Theme toggle                    | `localStorage` + `<html class="dark">`, applied by an inline script before paint |
-| Mobile menu                     | `useState` + `aria-expanded`                                                     |
-| CV language switch              | `useState`, swaps the iframe `src`                                               |
-| CV download                     | fetches the PDF as a blob and saves it                                           |
-| Contact form                    | inline validation, then `mailto:` — nothing is submitted or stored               |
+`profile.photo` supports `photoAlt`, `photoTitle` and `photoCaption`. The portrait feeds
+`og:image` and the `Person` JSON-LD block generated by `usePersonJsonLd`.
 
 ## Verification
 
-`/tmp/opencode/interact2.mjs` runs a Playwright suite against any base URL
-(`BASE=https://naoufalelouahabi.com node interact2.mjs`). It covers the filter counts, a
-**client-side** click into a case study, a **client-side** click into an article (the two paths
-that were broken), all case-study sections, `<details>` expansion, CV language switching, form
-validation and success, the FAQ, theme persistence across reload, the mobile menu, and asserts
-zero uncaught page errors. 37/37 pass.
+```sh
+npx tsc --noEmit
+NITRO_PRESET=node-server npm run build
+```
+
+CMS mutations are verified end to end: change a colour token, rename a nav item, hide a section,
+reorder two sections, unpublish an article, create a page with a `stats` section — then load the
+rendered routes and assert the result. No rebuild is needed for content changes; only the PocketBase
+API is read.

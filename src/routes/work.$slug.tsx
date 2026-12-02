@@ -13,7 +13,6 @@ export const Route = createFileRoute("/work/$slug")({
     const next = projects[(index + 1) % projects.length] ?? project;
     return { project, next };
   },
-  staleTime: 30_000,
   head: ({ loaderData, params }) => {
     const project = loaderData?.project;
     const title = project

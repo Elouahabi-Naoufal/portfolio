@@ -88,7 +88,7 @@ numbers, because there is exactly one place content lives.
 
 ## Content pipeline
 
-See [`refactor.md`](refactor.md) for the backend/frontend rework. The short version: one module
-(`src/lib/content.ts`) reads PocketBase for every route loader, and falls back to a generated
-snapshot (`src/content/snapshot.json`, refreshed with `npm run sync`) when the database is
-unreachable.
+See [`refactor.md`](refactor.md) for the content layer. The short version: one module
+(`src/lib/content.ts`) reads PocketBase for every route loader; `settings`, `navigation`, `pages`
+and `sections` drive the chrome, SEO, copy, order and visibility. There is no snapshot and no sync
+step.

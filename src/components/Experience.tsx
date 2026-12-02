@@ -1,7 +1,15 @@
-import type { Experience as ExperienceItem } from "@/lib/content";
+import type { Experience as ExperienceItem, Section } from "@/lib/content";
 import { SectionLabel } from "./SectionLabel";
 
-export function Experience({ items, index = "03" }: { items: ExperienceItem[]; index?: string }) {
+export function Experience({
+  items,
+  section,
+  index,
+}: {
+  items: ExperienceItem[];
+  section: Section;
+  index: string;
+}) {
   const sorted = [...items].sort((a, b) => a.order - b.order);
   if (!sorted.length) return null;
 
@@ -10,11 +18,11 @@ export function Experience({ items, index = "03" }: { items: ExperienceItem[]; i
       <div className="wrap py-16 md:py-20">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <SectionLabel index={index}>Experience</SectionLabel>
-            <h2 className="display mt-3 text-5xl md:text-6xl">Where I&rsquo;ve worked</h2>
+            <SectionLabel index={index}>{section.eyebrow}</SectionLabel>
+            <h2 className="display mt-3 text-5xl md:text-6xl">{section.title}</h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Internships where I owned a real system, from the data to the interface.
+            {section.intro}
           </p>
         </div>
 

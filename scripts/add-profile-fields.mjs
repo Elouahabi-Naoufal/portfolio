@@ -24,9 +24,6 @@ const pb = new PocketBase(url);
 const text = (name) => ({ name, type: "text", required: false });
 
 const FIELDS = [
-  text("heroHeadline"),
-  text("heroHeadlineAccent"),
-  text("heroIntro"),
   text("workPreference"),
   text("currently"),
   text("portraitBadge"),
@@ -37,12 +34,8 @@ const FIELDS = [
   text("responseTime"),
 ];
 
-/** The copy that used to be hardcoded in Hero.tsx / about.tsx / contact.tsx. */
+/** The copy that used to be hardcoded in the about/contact components. */
 const DEFAULTS = {
-  heroHeadline: "I make data",
-  heroHeadlineAccent: "trustworthy.",
-  heroIntro:
-    "Fifth-year Data Science & AI student at EMSI Tanger. I build pipelines, probabilistic matching systems and small products — the unglamorous infrastructure that makes data usable.",
   workPreference: "Tanger · remote or relocation",
   currently: "Currently reading about record linkage and building a homelab that stays up.",
   portraitBadge: "EMSI · 2026",

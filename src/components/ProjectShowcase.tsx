@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import type { Project } from "@/lib/content";
+import type { Project, Section } from "@/lib/content";
 import { CATEGORY_ORDER, splitOrg, type ProjectCategory } from "@/lib/site";
 import { SectionLabel } from "./SectionLabel";
 
@@ -9,7 +9,15 @@ function headline(metrics: string[]): string {
   return metrics.find((m) => /[%→]/.test(m)) ?? metrics[0] ?? "";
 }
 
-export function ProjectShowcase({ projects }: { projects: Project[] }) {
+export function ProjectShowcase({
+  projects,
+  section,
+  index,
+}: {
+  projects: Project[];
+  section: Section;
+  index: string;
+}) {
   const [filter, setFilter] = useState<"All" | ProjectCategory>("All");
   const featured = useMemo(() => projects.filter((p) => p.featured), [projects]);
 
@@ -31,12 +39,11 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
       <div className="wrap py-16 md:py-20">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <SectionLabel index="01">Selected work</SectionLabel>
-            <h2 className="display mt-3 text-5xl md:text-6xl">Case studies</h2>
+            <SectionLabel index={index}>{section.eyebrow}</SectionLabel>
+            <h2 className="display mt-3 text-5xl md:text-6xl">{section.title}</h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Six systems I can explain end to end: the constraint, the design, the trade-off and what
-            it actually produced.
+            {section.intro}
           </p>
         </div>
 

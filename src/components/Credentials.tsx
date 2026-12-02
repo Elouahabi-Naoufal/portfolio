@@ -1,4 +1,4 @@
-import type { Certification, Education as EducationItem, Language } from "@/lib/content";
+import type { Certification, Education as EducationItem, Language, Section } from "@/lib/content";
 import { SectionLabel } from "./SectionLabel";
 
 /** Education, certifications and languages — the credential block of the CV. */
@@ -6,12 +6,14 @@ export function Credentials({
   education,
   certifications,
   languages,
-  index = "04",
+  section,
+  index,
 }: {
   education: EducationItem[];
   certifications: Certification[];
   languages: Language[];
-  index?: string;
+  section: Section;
+  index: string;
 }) {
   const schools = [...education].sort((a, b) => a.order - b.order);
   const certs = [...certifications].sort((a, b) => a.order - b.order);
@@ -20,8 +22,8 @@ export function Credentials({
   return (
     <section id="education" className="scroll-mt-20 border-b border-border">
       <div className="wrap py-16 md:py-20">
-        <SectionLabel index={index}>Education</SectionLabel>
-        <h2 className="display mt-3 text-5xl md:text-6xl">Education &amp; credentials</h2>
+        <SectionLabel index={index}>{section.eyebrow}</SectionLabel>
+        <h2 className="display mt-3 text-5xl md:text-6xl">{section.title}</h2>
 
         <div className="mt-12 grid gap-x-14 gap-y-12 md:grid-cols-12">
           <div className="md:col-span-5">

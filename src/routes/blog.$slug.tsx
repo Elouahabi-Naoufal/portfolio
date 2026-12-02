@@ -9,7 +9,6 @@ export const Route = createFileRoute("/blog/$slug")({
     if (!article) throw notFound();
     return { article };
   },
-  staleTime: 30_000,
   head: ({ loaderData, params }) => {
     const article = loaderData?.article;
     const title = article

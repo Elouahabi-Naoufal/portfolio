@@ -1,42 +1,91 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { CustomSection } from "@/components/Blocks";
 import { SectionLabel } from "@/components/SectionLabel";
-import { getArticles } from "@/lib/content";
+import {
+  getArticles,
+  getPage,
+  getSections,
+  sectionIndex,
+  visibleSections,
+  type Article,
+  type Section,
+} from "@/lib/content";
 import { canonicalLink, formatDate } from "@/lib/site";
 
 export const Route = createFileRoute("/blog/")({
-  loader: async () => ({ articles: await getArticles() }),
-  staleTime: 30_000,
-  head: () => ({
-    meta: [
-      { title: "Writing — Naoufal Elouahabi" },
-      {
-        name: "description",
-        content: "Notes on data engineering, AI systems and building things.",
-      },
-      { property: "og:title", content: "Writing — Naoufal Elouahabi" },
-      { property: "og:description", content: "Data engineering, AI, and project deep-dives." },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [canonicalLink("/blog")],
-  }),
+  loader: async () => {
+    const [articles, page, sections] = await Promise.all([
+      getArticles(),
+      getPage("blog"),
+      getSections("blog"),
+    ]);
+    return { articles, page, sections };
+  },
+  head: ({ loaderData }) => {
+    const page = loaderData?.page;
+    return {
+      meta: [
+        { title: page?.seoTitle ?? "" },
+        { name: "description", content: page?.seoDescription ?? "" },
+        { property: "og:title", content: page?.seoTitle ?? "" },
+        { property: "og:description", content: page?.seoDescription ?? "" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [canonicalLink("/blog")],
+    };
+  },
   component: BlogList,
 });
 
 function BlogList() {
-  const { articles } = Route.useLoaderData();
+  const { articles, sections } = Route.useLoaderData();
+
+  const ordered = visibleSections(sections);
+  const indices = sectionIndex(ordered);
 
   return (
-    <section className="wrap py-14 md:py-20">
+    <>
+      {ordered.map((section) =>
+        section.key === "list" ? (
+          <div key={section.id}>
+            <BlogHeader section={section} index={indices.get(section.key) ?? ""} />
+            <ArticleList articles={articles} />
+          </div>
+        ) : (
+          <CustomSection key={section.id} section={section} />
+        ),
+      )}
+    </>
+  );
+}
+
+function BlogHeader({ section, index }: { section: Section; index: string }) {
+  return (
+    <section className="wrap pt-14 md:pt-20">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <SectionLabel index="01">Writing</SectionLabel>
-          <h1 className="display mt-3 text-6xl md:text-7xl">Notes</h1>
+          <SectionLabel index={index}>{section.eyebrow}</SectionLabel>
+          <h1 className="display mt-3 text-6xl md:text-7xl">
+            {section.title}
+            {section.titleAccent ? (
+              <>
+                {" "}
+                <em className="italic text-primary">{section.titleAccent}</em>
+              </>
+            ) : null}
+          </h1>
         </div>
-        <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-          Longer explanations of things I had to figure out the hard way.
-        </p>
+        {section.intro ? (
+          <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">{section.intro}</p>
+        ) : null}
       </div>
+    </section>
+  );
+}
 
+function ArticleList({ articles }: { articles: Article[] }) {
+  return (
+    <section className="wrap pb-14 md:pb-20">
       {articles.length === 0 ? (
         <p className="mt-16 text-muted-foreground">Nothing published yet.</p>
       ) : (

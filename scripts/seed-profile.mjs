@@ -35,10 +35,6 @@ const profile = {
     "<p>The project that shaped how I work was the entity-resolution platform at the Office des Changes. The same operator appeared hundreds of times under different spellings, and exact matching could not solve it. Building a probabilistic pipeline that analysts could review and trust taught me more than any course: the model is the easy part, the trust is the product.</p>" +
     "<p>Outside work I run a three-server homelab, write about pipelines and tooling, and keep breaking my own infrastructure so production does not have to.</p>",
   softSkills: [],
-  heroHeadline: "I make data",
-  heroHeadlineAccent: "trustworthy.",
-  heroIntro:
-    "Fifth-year Data Science & AI student at EMSI Tanger. I build pipelines, probabilistic matching systems and small products — the unglamorous infrastructure that makes data usable.",
   workPreference: "Tanger · remote or relocation",
   currently: "Currently reading about record linkage and building a homelab that stays up.",
   portraitBadge: "EMSI · 2026",
@@ -160,9 +156,6 @@ const COLLECTIONS = [
       text("photoAlt"),
       text("photoTitle"),
       text("photoCaption"),
-      text("heroHeadline"),
-      text("heroHeadlineAccent"),
-      text("heroIntro"),
       text("workPreference"),
       text("currently"),
       text("portraitBadge"),

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import type { Project, SkillGroup } from "@/lib/content";
+import type { Project, Section, SkillGroup } from "@/lib/content";
 import { SectionLabel } from "./SectionLabel";
 
 function evidenceFor(skill: string, projects: Project[]): Project | undefined {
@@ -14,7 +14,17 @@ function evidenceFor(skill: string, projects: Project[]): Project | undefined {
   );
 }
 
-export function Skills({ groups, projects }: { groups: SkillGroup[]; projects: Project[] }) {
+export function Skills({
+  groups,
+  projects,
+  section,
+  index,
+}: {
+  groups: SkillGroup[];
+  projects: Project[];
+  section: Section;
+  index: string;
+}) {
   const ordered = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)];
   const sorted = [...groups].sort((a, b) => a.order - b.order);
 
@@ -23,11 +33,11 @@ export function Skills({ groups, projects }: { groups: SkillGroup[]; projects: P
       <div className="wrap py-16 md:py-20">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <SectionLabel index="02">Toolkit</SectionLabel>
-            <h2 className="display mt-3 text-5xl md:text-6xl">What I work with</h2>
+            <SectionLabel index={index}>{section.eyebrow}</SectionLabel>
+            <h2 className="display mt-3 text-5xl md:text-6xl">{section.title}</h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Not a wall of logos. Each line points at a project where the tool did real work.
+            {section.intro}
           </p>
         </div>
 
