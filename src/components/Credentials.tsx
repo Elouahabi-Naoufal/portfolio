@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import type { Certification, Education as EducationItem, Language, Section } from "@/lib/content";
+import { CertificateViewer, useCertificateViewer } from "./CertificateViewer";
 import { SectionLabel } from "./SectionLabel";
 
 /** Education, certifications and languages — the credential block of the CV. */
@@ -19,6 +20,7 @@ export function Credentials({
   const schools = [...education].sort((a, b) => a.order - b.order);
   const certs = [...certifications].sort((a, b) => a.order - b.order);
   const langs = [...languages].sort((a, b) => a.order - b.order);
+  const viewer = useCertificateViewer();
 
   return (
     <section id="education" className="scroll-mt-20 border-b border-border">
@@ -51,12 +53,11 @@ export function Credentials({
               {certs.map((cert) => (
                 <li key={cert.name} className="border-b border-border/60 last:border-0">
                   {cert.pdf ? (
-                    <a
-                      href={cert.pdf}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={`Open the ${cert.name} certificate (PDF)`}
-                      className="group flex items-baseline justify-between gap-4 py-2 transition-colors hover:text-primary"
+                    <button
+                      type="button"
+                      onClick={() => viewer.open(cert)}
+                      title={`View the ${cert.name} certificate (PDF)`}
+                      className="group flex w-full items-baseline justify-between gap-4 py-2 text-left transition-colors hover:text-primary"
                     >
                       <span>
                         <span className="block text-sm underline decoration-border underline-offset-4 transition-colors group-hover:decoration-primary">
@@ -67,9 +68,9 @@ export function Credentials({
                       <span className="flex shrink-0 items-baseline gap-2">
                         {cert.year ? <span className="label">{cert.year}</span> : null}
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span className="sr-only">(opens the PDF in a new tab)</span>
+                        <span className="sr-only">(opens the certificate in this page)</span>
                       </span>
-                    </a>
+                    </button>
                   ) : (
                     <div className="flex items-baseline justify-between gap-4 py-2">
                       <span>
@@ -100,6 +101,7 @@ export function Credentials({
           </div>
         </div>
       </div>
+      <CertificateViewer cert={viewer.active} onClose={viewer.close} />
     </section>
   );
 }
