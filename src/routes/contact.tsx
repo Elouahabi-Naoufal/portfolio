@@ -15,8 +15,7 @@ function structuredData(profile: Profile) {
       url: SITE_URL,
       email: `mailto:${profile.email}`,
       jobTitle: profile.title,
-      description:
-        "5th-year Data Science & Artificial Intelligence student at EMSI Tanger, building data pipelines, entity resolution and AI systems.",
+      description: profile.heroIntro,
       alumniOf: {
         "@type": "CollegeOrUniversity",
         name: "EMSI — École Marocaine des Sciences de l'Ingénieur",
@@ -68,8 +67,7 @@ function Contact() {
               Let&rsquo;s <em className="italic text-primary">talk.</em>
             </h1>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
-              Open to PFE internships and junior engineering roles in Morocco and France — and to
-              interesting data problems in general.
+              {profile.contactIntro}
             </p>
 
             <dl className="mt-10 border-t border-border">
@@ -83,11 +81,13 @@ function Contact() {
               </div>
               <div className="border-b border-border py-4">
                 <dt className="label">Location</dt>
-                <dd className="mt-1 text-sm">{profile.location} · remote or relocation</dd>
+                <dd className="mt-1 text-sm">
+                  {profile.location} · {profile.workPreference}
+                </dd>
               </div>
               <div className="border-b border-border py-4">
                 <dt className="label">Response</dt>
-                <dd className="mt-1 text-sm">Usually within 24–48 hours</dd>
+                <dd className="mt-1 text-sm">{profile.responseTime}</dd>
               </div>
             </dl>
 

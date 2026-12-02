@@ -91,6 +91,17 @@ const profile = {
   photoAlt: profileRec.photoAlt ?? "",
   photoTitle: profileRec.photoTitle ?? "",
   photoCaption: profileRec.photoCaption ?? "",
+  heroHeadline: profileRec.heroHeadline ?? "",
+  heroHeadlineAccent: profileRec.heroHeadlineAccent ?? "",
+  heroIntro: profileRec.heroIntro ?? "",
+  workPreference: profileRec.workPreference ?? "",
+  currently: profileRec.currently ?? "",
+  portraitBadge: profileRec.portraitBadge ?? "",
+  studyLabel: profileRec.studyLabel ?? "",
+  focus: profileRec.focus ?? "",
+  aboutQuote: profileRec.aboutQuote ?? "",
+  contactIntro: profileRec.contactIntro ?? "",
+  responseTime: profileRec.responseTime ?? "",
 };
 
 const experience = (await list("experience", "perPage=100&sort=order")).map((r) => ({

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T15:46:08.932Z",
+  "generatedAt": "2026-12-02T16:14:13.374Z",
   "profile": {
     "name": "Naoufal Elouahabi",
     "title": "Data & AI engineer",
@@ -14,7 +14,18 @@
     "photo": "https://pb.naoufalelouahabi.com/api/files/profile/bh3lm0ctsnf7cri/1777762293371_hod2iydqe3.png",
     "photoAlt": "Portrait of Naoufal Elouahabi, data and AI engineer, 5th year student at emsi",
     "photoTitle": "Naoufal Elouahabi — Data & AI engineer",
-    "photoCaption": "Naoufal Elouahabi · Tanger"
+    "photoCaption": "Naoufal Elouahabi · Tanger",
+    "heroHeadline": "I make data",
+    "heroHeadlineAccent": "trustworthy.",
+    "heroIntro": "Fifth-year Data Science & AI student at EMSI Tanger. I build pipelines, probabilistic matching systems and small products — the unglamorous infrastructure that makes data usable.",
+    "workPreference": "Tanger · remote or relocation",
+    "currently": "Currently reading about record linkage and building a homelab that stays up.",
+    "portraitBadge": "EMSI · 2026",
+    "studyLabel": "5th year",
+    "focus": "Data engineering · ML systems · MLOps",
+    "aboutQuote": "Understand the data first, then build the smallest system that holds up.",
+    "contactIntro": "Open to PFE internships and junior engineering roles in Morocco and France — and to interesting data problems in general.",
+    "responseTime": "Usually within 24–48 hours"
   },
   "experience": [
     {

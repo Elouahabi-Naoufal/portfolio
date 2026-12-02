@@ -45,11 +45,12 @@ function About() {
   const { profile, skills, education, certifications, languages } = Route.useLoaderData();
   const portrait = profile.photo || "/photos/naoufal.png";
   const school = education[0]?.school ?? "EMSI Tanger";
+  const firstName = profile.name.split(" ")[0] || profile.name;
 
   const facts: [string, string][] = [
     ["Based", profile.location],
-    ["Studying", `${school} · 5th year`],
-    ["Focus", "Data engineering · ML systems · MLOps"],
+    ["Studying", `${school} · ${profile.studyLabel}`],
+    ["Focus", profile.focus],
     ["Status", profile.availability],
   ];
 
@@ -70,9 +71,7 @@ function About() {
               height={640}
               loading="eager"
             />
-            {profile.photoCaption ? (
-              <p className="label mt-3">{profile.photoCaption}</p>
-            ) : null}
+            {profile.photoCaption ? <p className="label mt-3">{profile.photoCaption}</p> : null}
             <dl className="mt-6 border-t border-border">
               {facts.map(([label, value]) => (
                 <div key={label} className="border-b border-border py-3">
@@ -87,7 +86,7 @@ function About() {
           <div className="md:col-span-8">
             <SectionLabel index="01">About</SectionLabel>
             <h1 className="display mt-3 text-6xl leading-[0.95] md:text-7xl">
-              Hi, I&rsquo;m <em className="italic text-primary">Naoufal</em>.
+              Hi, I&rsquo;m <em className="italic text-primary">{firstName}</em>.
             </h1>
 
             <div
@@ -106,7 +105,7 @@ function About() {
             )}
 
             <blockquote className="display mt-10 max-w-2xl border-l-2 border-primary pl-5 text-2xl leading-snug md:text-3xl">
-              Understand the data first, then build the smallest system that holds up.
+              {profile.aboutQuote}
             </blockquote>
 
             <div className="mt-10 flex flex-wrap gap-3">

@@ -5,28 +5,40 @@ import { ProcessSection } from "@/components/ProcessSection";
 import { ProjectShowcase } from "@/components/ProjectShowcase";
 import { SectionLabel } from "@/components/SectionLabel";
 import { Skills } from "@/components/Skills";
-import { getExperience, getProfile, getProjects, getSkills, groupByCategory } from "@/lib/content";
+import {
+  getArticles,
+  getExperience,
+  getProfile,
+  getProjects,
+  getSkills,
+  groupByCategory,
+} from "@/lib/content";
 import { CATEGORIES, CATEGORY_ORDER, canonicalLink, EXPLORING, splitOrg } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
-  loader: async () => ({
-    profile: await getProfile(),
-    projects: await getProjects(),
-    skills: await getSkills(),
-    experience: await getExperience(),
-  }),
+  loader: async () => {
+    const [profile, projects, skills, experience, articles] = await Promise.all([
+      getProfile(),
+      getProjects(),
+      getSkills(),
+      getExperience(),
+      getArticles(),
+    ]);
+    return { profile, projects, skills, experience, articles };
+  },
   staleTime: 30_000,
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
-      { title: "Naoufal Elouahabi — Data & AI engineer" },
+      {
+        title: `${loaderData?.profile.name ?? "Naoufal Elouahabi"} — ${loaderData?.profile.title ?? "Data & AI engineer"}`,
+      },
       {
         name: "description",
-        content:
-          "5th-year Data Science & AI student at EMSI Tanger. Data pipelines, entity resolution and ML systems. Open to PFE internships and junior roles.",
+        content: loaderData?.profile.heroIntro ?? "",
       },
       {
         property: "og:title",
-        content: "Naoufal Elouahabi — Data & AI engineer",
+        content: `${loaderData?.profile.name ?? "Naoufal Elouahabi"} — ${loaderData?.profile.title ?? "Data & AI engineer"}`,
       },
       {
         property: "og:description",
@@ -42,12 +54,18 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { profile, projects, skills, experience } = Route.useLoaderData();
+  const { profile, projects, skills, experience, articles } = Route.useLoaderData();
   const groups = groupByCategory(projects, CATEGORY_ORDER);
+
+  const facts = [
+    { label: "Projects", value: String(projects.length) },
+    { label: "Internships", value: String(experience.length) },
+    { label: "Essays", value: String(articles.length) },
+  ];
 
   return (
     <>
-      <Hero profile={profile} />
+      <Hero profile={profile} facts={facts} />
       <ProjectShowcase projects={projects} />
       <Skills groups={skills} projects={projects} />
       <Experience items={experience} />

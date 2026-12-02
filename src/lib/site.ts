@@ -78,13 +78,6 @@ export const EXPLORING = [
   },
 ];
 
-/** Countable facts for the hero — every number is verifiable in this repository or on GitHub. */
-export const FACTS = [
-  { label: "Projects", value: "36" },
-  { label: "Internships", value: "2" },
-  { label: "Essays", value: "4" },
-];
-
 const KIND_BY_ROLE: Record<string, string> = {
   Internship: "Internship",
   "PFA Capstone": "Capstone",

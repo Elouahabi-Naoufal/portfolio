@@ -1,19 +1,21 @@
 import { ArrowDownRight } from "lucide-react";
 import type { Profile } from "@/lib/content";
-import { FACTS } from "@/lib/site";
 
-export function Hero({ profile }: { profile: Profile }) {
+export type HeroFact = { label: string; value: string };
+
+export function Hero({ profile, facts }: { profile: Profile; facts: HeroFact[] }) {
   const portrait = profile.photo || "/photos/naoufal.png";
   const portraitAlt = profile.photoAlt || `Portrait of ${profile.name}, ${profile.title}`;
   const portraitTitle = profile.photoTitle || `${profile.name} — ${profile.title}`;
   const portraitCaption = profile.photoCaption || profile.name;
+  const year = new Date().getFullYear();
 
   return (
     <section className="border-b border-border">
       <div className="wrap grid gap-14 py-14 md:grid-cols-12 md:gap-10 md:py-20">
         <div className="md:col-span-8">
           <div className="flex items-center gap-4">
-            <span className="label whitespace-nowrap">Portfolio · 2026</span>
+            <span className="label whitespace-nowrap">Portfolio · {year}</span>
             <span className="h-px flex-1 bg-border" aria-hidden />
             <span className="num whitespace-nowrap">N° 01</span>
           </div>
@@ -23,15 +25,13 @@ export function Hero({ profile }: { profile: Profile }) {
           </p>
 
           <h1 className="display mt-4 text-[clamp(3.1rem,8vw,7rem)] leading-[0.9]">
-            I make data
+            {profile.heroHeadline || "I make data"}
             <br />
-            <em className="italic text-primary">trustworthy.</em>
+            <em className="italic text-primary">{profile.heroHeadlineAccent || "trustworthy."}</em>
           </h1>
 
           <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground">
-            Fifth-year Data Science &amp; AI student at EMSI Tanger. I build pipelines,
-            probabilistic matching systems and small products — the unglamorous infrastructure that
-            makes data usable.
+            {profile.heroIntro}
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -49,7 +49,7 @@ export function Hero({ profile }: { profile: Profile }) {
               {profile.availability}
             </p>
             <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
-              Tanger · remote or relocation
+              {profile.workPreference}
             </p>
           </div>
         </div>
@@ -67,12 +67,12 @@ export function Hero({ profile }: { profile: Profile }) {
             />
             <figcaption className="label mt-3 flex items-baseline justify-between gap-3">
               <span>{portraitCaption}</span>
-              <span>EMSI · 2026</span>
+              <span>{profile.portraitBadge}</span>
             </figcaption>
           </figure>
 
           <dl className="mt-9 border-y border-border">
-            {FACTS.map((fact) => (
+            {facts.map((fact) => (
               <div
                 key={fact.label}
                 className="flex items-baseline justify-between border-b border-border py-3 last:border-0"
@@ -83,9 +83,7 @@ export function Hero({ profile }: { profile: Profile }) {
             ))}
           </dl>
 
-          <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
-            Currently reading about record linkage and building a homelab that stays up.
-          </p>
+          <p className="mt-5 text-sm leading-relaxed text-muted-foreground">{profile.currently}</p>
         </aside>
       </div>
     </section>

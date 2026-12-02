@@ -71,13 +71,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Naoufal Elouahabi — Data & AI engineer" },
+      {
+        title: `${loaderData?.profile?.name ?? "Naoufal Elouahabi"} — ${loaderData?.profile?.title ?? "Data & AI engineer"}`,
+      },
       {
         name: "description",
         content:
-          "Portfolio of Naoufal Elouahabi — 5th-year Data Science & AI student at EMSI Tanger. Data pipelines, entity resolution and ML systems.",
+          loaderData?.profile?.heroIntro ??
+          "Portfolio of Naoufal Elouahabi — Data Science & AI student at EMSI Tanger. Data pipelines, entity resolution and ML systems.",
       },
-      { name: "author", content: "Naoufal Elouahabi" },
+      { name: "author", content: loaderData?.profile?.name ?? "Naoufal Elouahabi" },
       { name: "theme-color", content: "#f4f1e9" },
       { name: "msapplication-TileColor", content: "#1b3559" },
       { name: "msapplication-config", content: "/browserconfig.xml" },

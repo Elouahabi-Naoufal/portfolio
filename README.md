@@ -170,6 +170,12 @@ The site will be available on <http://localhost:3210>.
   shown under the portrait, and the same image becomes `og:image` / `twitter:image` for search
   engines and social previews. `scripts/add-image-fields.mjs` creates those fields on an
   existing instance.
+- **Profile copy is CMS-driven:** the hero headline, intro, availability line, work preference,
+  "currently" note, portrait badge, about quote, focus and contact response time are all
+  `profile` fields — edit them in PocketBase, no redeploy.
+- **Hero counters are live:** Projects / Internships / Essays are computed from the published
+  records in `projects`, `experience` and `articles` on every request (no polling, no
+  hardcoded numbers).
 - Refresh the bundled fallback snapshot after content changes:
   ```sh
   npm run sync

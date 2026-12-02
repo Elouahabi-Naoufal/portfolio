@@ -30,6 +30,18 @@ export type Profile = {
   photoAlt: string;
   photoTitle: string;
   photoCaption: string;
+  /** Editable hero / about / contact copy. */
+  heroHeadline: string;
+  heroHeadlineAccent: string;
+  heroIntro: string;
+  workPreference: string;
+  currently: string;
+  portraitBadge: string;
+  studyLabel: string;
+  focus: string;
+  aboutQuote: string;
+  contactIntro: string;
+  responseTime: string;
 };
 
 export type Experience = {
@@ -157,6 +169,17 @@ function toProfile(r: PbRecord): Profile {
     photoAlt: str(r["photoAlt"]),
     photoTitle: str(r["photoTitle"]),
     photoCaption: str(r["photoCaption"]),
+    heroHeadline: str(r["heroHeadline"]),
+    heroHeadlineAccent: str(r["heroHeadlineAccent"]),
+    heroIntro: str(r["heroIntro"]),
+    workPreference: str(r["workPreference"]),
+    currently: str(r["currently"]),
+    portraitBadge: str(r["portraitBadge"]),
+    studyLabel: str(r["studyLabel"]),
+    focus: str(r["focus"]),
+    aboutQuote: str(r["aboutQuote"]),
+    contactIntro: str(r["contactIntro"]),
+    responseTime: str(r["responseTime"]),
   };
 }
 
