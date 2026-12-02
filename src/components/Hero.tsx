@@ -4,6 +4,9 @@ import { FACTS } from "@/lib/site";
 
 export function Hero({ profile }: { profile: Profile }) {
   const portrait = profile.photo || "/photos/naoufal.png";
+  const portraitAlt = profile.photoAlt || `Portrait of ${profile.name}, ${profile.title}`;
+  const portraitTitle = profile.photoTitle || `${profile.name} — ${profile.title}`;
+  const portraitCaption = profile.photoCaption || profile.name;
 
   return (
     <section className="border-b border-border">
@@ -55,14 +58,15 @@ export function Hero({ profile }: { profile: Profile }) {
           <figure>
             <img
               src={portrait}
-              alt={`Portrait of ${profile.name}`}
+              alt={portraitAlt}
+              title={portraitTitle}
               className="aspect-square w-full border border-border object-cover"
               width={640}
               height={640}
               loading="eager"
             />
             <figcaption className="label mt-3 flex items-baseline justify-between gap-3">
-              <span>{profile.name}</span>
+              <span>{portraitCaption}</span>
               <span>EMSI · 2026</span>
             </figcaption>
           </figure>

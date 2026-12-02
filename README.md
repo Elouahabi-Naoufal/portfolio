@@ -165,6 +165,11 @@ The site will be available on <http://localhost:3210>.
 - The `/cv` route serves the CV viewer; `/contact` lists contact details.
 - When PocketBase is configured, editing a published `projects` record updates the site after
   the loader cache expires. Unpublished records are hidden.
+- **Portrait image:** upload it to the `profile` record (`photo`) and fill `photoAlt`,
+  `photoTitle` and `photoCaption`. The alt/title are emitted on the `<img>`, the caption is
+  shown under the portrait, and the same image becomes `og:image` / `twitter:image` for search
+  engines and social previews. `scripts/add-image-fields.mjs` creates those fields on an
+  existing instance.
 - Refresh the bundled fallback snapshot after content changes:
   ```sh
   npm run sync

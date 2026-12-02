@@ -88,6 +88,9 @@ const profile = {
   summary: profileRec.summary ?? "",
   softSkills: profileRec.softSkills ?? [],
   photo: fileUrl("profile", profileRec, profileRec.photo),
+  photoAlt: profileRec.photoAlt ?? "",
+  photoTitle: profileRec.photoTitle ?? "",
+  photoCaption: profileRec.photoCaption ?? "",
 };
 
 const experience = (await list("experience", "perPage=100&sort=order")).map((r) => ({

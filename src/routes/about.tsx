@@ -63,12 +63,16 @@ function About() {
           <aside className="md:col-span-4">
             <img
               src={portrait}
-              alt={profile.name}
+              alt={profile.photoAlt || `Portrait of ${profile.name}, ${profile.title}`}
+              title={profile.photoTitle || `${profile.name} — ${profile.title}`}
               className="aspect-square w-full border border-border object-cover"
               width={640}
               height={640}
               loading="eager"
             />
+            {profile.photoCaption ? (
+              <p className="label mt-3">{profile.photoCaption}</p>
+            ) : null}
             <dl className="mt-6 border-t border-border">
               {facts.map(([label, value]) => (
                 <div key={label} className="border-b border-border py-3">

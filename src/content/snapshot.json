@@ -1,16 +1,20 @@
 {
-  "generatedAt": "2026-12-02T00:10:26.506Z",
+  "generatedAt": "2026-12-02T15:46:08.932Z",
   "profile": {
     "name": "Naoufal Elouahabi",
     "title": "Data & AI engineer",
-    "tagline": "I make data trustworthy.",
+    "tagline": "woooooooow.",
     "availability": "Open to PFE internships and junior roles · Morocco or France",
     "location": "Tanger, Morocco",
     "email": "naoufal.elouahabi@emsi-edu.ma",
     "github": "https://github.com/Elouahabi-Naoufal",
     "linkedin": "https://www.linkedin.com/in/naoufal-elouahabi-53939",
     "summary": "<p>I got into data through a boring question: <em>why don&rsquo;t two systems agree on the same customer?</em> That question turned into an interest in the unglamorous parts — identity, deduplication, provenance, and pipelines that behave the same way twice.</p><p>The project that shaped how I work was the entity-resolution platform at the Office des Changes. The same operator appeared hundreds of times under different spellings, and exact matching could not solve it. Building a probabilistic pipeline that analysts could review and trust taught me more than any course: the model is the easy part, the trust is the product.</p><p>Outside work I run a three-server homelab, write about pipelines and tooling, and keep breaking my own infrastructure so production does not have to.</p>",
-    "softSkills": []
+    "softSkills": [],
+    "photo": "https://pb.naoufalelouahabi.com/api/files/profile/bh3lm0ctsnf7cri/1777762293371_hod2iydqe3.png",
+    "photoAlt": "Portrait of Naoufal Elouahabi, data and AI engineer, 5th year student at emsi",
+    "photoTitle": "Naoufal Elouahabi — Data & AI engineer",
+    "photoCaption": "Naoufal Elouahabi · Tanger"
   },
   "experience": [
     {
@@ -2248,6 +2252,20 @@
       "seoTitle": "Splink 4 Probabilistic Matching at Scale",
       "seoDescription": "How Fellegi-Sunter EM training, blocking keys, and a Flask control plane handled 100K+ operator records at the Office des Changes.",
       "projectSlug": "entity-resolution"
+    },
+    {
+      "slug": "dsd",
+      "title": "test",
+      "excerpt": "dad",
+      "content": "adas",
+      "tags": [],
+      "category": "",
+      "readingTime": "",
+      "featured": false,
+      "publishedAt": "",
+      "seoTitle": "",
+      "seoDescription": "",
+      "projectSlug": ""
     }
   ],
   "cvs": {

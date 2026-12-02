@@ -24,7 +24,12 @@ export type Profile = {
   linkedin: string;
   summary: string;
   softSkills: string[];
+  /** Optional portrait URL; left empty until the owner uploads one. */
   photo?: string;
+  /** SEO metadata for the portrait, editable in PocketBase. */
+  photoAlt: string;
+  photoTitle: string;
+  photoCaption: string;
 };
 
 export type Experience = {
@@ -149,6 +154,9 @@ function toProfile(r: PbRecord): Profile {
     summary: str(r["summary"]),
     softSkills: arr(r["softSkills"]),
     ...(photo ? { photo } : {}),
+    photoAlt: str(r["photoAlt"]),
+    photoTitle: str(r["photoTitle"]),
+    photoCaption: str(r["photoCaption"]),
   };
 }
 

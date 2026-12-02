@@ -67,7 +67,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: async () => ({ profile: await getProfile() }),
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -81,6 +81,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#f4f1e9" },
       { name: "msapplication-TileColor", content: "#1b3559" },
       { name: "msapplication-config", content: "/browserconfig.xml" },
+      ...(loaderData?.profile?.photo
+        ? [
+            { property: "og:image", content: loaderData.profile.photo },
+            { name: "twitter:image", content: loaderData.profile.photo },
+          ]
+        : []),
     ],
     links: [
       { rel: "stylesheet", href: appCss },
