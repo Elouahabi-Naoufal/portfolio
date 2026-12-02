@@ -4,19 +4,6 @@ export function canonicalLink(path: string) {
   return { rel: "canonical", href: `${SITE_URL}${path}` };
 }
 
-export const SITE = {
-  name: "Naoufal Elouahabi",
-  shortName: "Naoufal",
-  role: "Data & AI engineer",
-  standing: "5th-year Data Science & AI student, EMSI Tanger",
-  school: "École Marocaine des Sciences de l'Ingénieur · Tanger",
-  email: "naoufal.elouahabi@emsi-edu.ma",
-  github: "https://github.com/Elouahabi-Naoufal",
-  linkedin: "https://www.linkedin.com/in/naoufal-elouahabi-53939",
-  location: "Tanger, Morocco",
-  availability: "Open to PFE internships and junior roles · Morocco or France",
-};
-
 export type ProjectCategory =
   | "Data Engineering"
   | "AI / ML"
@@ -76,26 +63,6 @@ export function isCategory(value: unknown): value is ProjectCategory {
   return typeof value === "string" && value in CATEGORIES;
 }
 
-export const TOOLKIT: { group: string; items: string[] }[] = [
-  { group: "Languages", items: ["Python", "SQL", "TypeScript", "Java", "C/C++", "JavaScript"] },
-  {
-    group: "Data engineering",
-    items: ["Apache Airflow", "Snowflake", "dbt", "Kafka", "Spark", "DuckDB", "MinIO", "Hadoop"],
-  },
-  {
-    group: "AI & ML",
-    items: ["scikit-learn", "XGBoost", "PyTorch", "Splink", "NLP", "LLM APIs", "Ollama"],
-  },
-  {
-    group: "MLOps & infrastructure",
-    items: ["Docker", "Docker Compose", "Traefik", "Dokploy", "Git", "CI/CD", "Linux"],
-  },
-  {
-    group: "Web & product",
-    items: ["React", "Next.js", "Node.js", "FastAPI", "Flask", "Spring Boot", "PostgreSQL"],
-  },
-];
-
 export const EXPLORING = [
   {
     label: "MLOps",
@@ -111,7 +78,7 @@ export const EXPLORING = [
   },
 ];
 
-/** Facts shown in the hero. Every number is countable in this repository or on GitHub. */
+/** Countable facts for the hero — every number is verifiable in this repository or on GitHub. */
 export const FACTS = [
   { label: "Projects", value: "36" },
   { label: "Internships", value: "2" },

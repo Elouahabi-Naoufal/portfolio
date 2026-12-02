@@ -2,30 +2,35 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ContactForm } from "@/components/ContactForm";
 import { Faq } from "@/components/Faq";
 import { SectionLabel } from "@/components/SectionLabel";
-import { canonicalLink, SITE, SITE_URL } from "@/lib/site";
+import { getProfile, type Profile } from "@/lib/content";
+import { canonicalLink, SITE_URL } from "@/lib/site";
 
-const STRUCTURED_DATA = {
-  "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  mainEntity: {
-    "@type": "Person",
-    name: SITE.name,
-    url: SITE_URL,
-    email: `mailto:${SITE.email}`,
-    jobTitle: "Data & AI Engineering Student",
-    description:
-      "5th-year Data Science & Artificial Intelligence student at EMSI Tanger, building data pipelines, entity resolution and AI systems.",
-    alumniOf: {
-      "@type": "CollegeOrUniversity",
-      name: "EMSI — École Marocaine des Sciences de l'Ingénieur",
+function structuredData(profile: Profile) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    mainEntity: {
+      "@type": "Person",
+      name: profile.name,
+      url: SITE_URL,
+      email: `mailto:${profile.email}`,
+      jobTitle: profile.title,
+      description:
+        "5th-year Data Science & Artificial Intelligence student at EMSI Tanger, building data pipelines, entity resolution and AI systems.",
+      alumniOf: {
+        "@type": "CollegeOrUniversity",
+        name: "EMSI — École Marocaine des Sciences de l'Ingénieur",
+      },
+      address: { "@type": "PostalAddress", addressLocality: "Tanger", addressCountry: "MA" },
+      sameAs: [profile.github, profile.linkedin],
     },
-    address: { "@type": "PostalAddress", addressLocality: "Tanger", addressCountry: "MA" },
-    sameAs: [SITE.github, SITE.linkedin],
-  },
-};
+  };
+}
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
+  loader: async () => ({ profile: await getProfile() }),
+  staleTime: 30_000,
+  head: ({ loaderData }) => ({
     meta: [
       { title: "Contact — Naoufal Elouahabi" },
       {
@@ -38,12 +43,21 @@ export const Route = createFileRoute("/contact")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [canonicalLink("/contact")],
-    scripts: [{ type: "application/ld+json", children: JSON.stringify(STRUCTURED_DATA) }],
+    scripts: loaderData
+      ? [
+          {
+            type: "application/ld+json",
+            children: JSON.stringify(structuredData(loaderData.profile)),
+          },
+        ]
+      : [],
   }),
   component: Contact,
 });
 
 function Contact() {
+  const { profile } = Route.useLoaderData();
+
   return (
     <>
       <section className="wrap py-14 md:py-20">
@@ -62,14 +76,14 @@ function Contact() {
               <div className="border-b border-border py-4">
                 <dt className="label">Email</dt>
                 <dd className="mt-1">
-                  <a href={`mailto:${SITE.email}`} className="link text-sm">
-                    {SITE.email}
+                  <a href={`mailto:${profile.email}`} className="link text-sm">
+                    {profile.email}
                   </a>
                 </dd>
               </div>
               <div className="border-b border-border py-4">
                 <dt className="label">Location</dt>
-                <dd className="mt-1 text-sm">{SITE.location} · remote or relocation</dd>
+                <dd className="mt-1 text-sm">{profile.location} · remote or relocation</dd>
               </div>
               <div className="border-b border-border py-4">
                 <dt className="label">Response</dt>
@@ -78,10 +92,10 @@ function Contact() {
             </dl>
 
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
-              <a href={SITE.github} target="_blank" rel="noreferrer" className="link text-sm">
+              <a href={profile.github} target="_blank" rel="noreferrer" className="link text-sm">
                 GitHub ↗
               </a>
-              <a href={SITE.linkedin} target="_blank" rel="noreferrer" className="link text-sm">
+              <a href={profile.linkedin} target="_blank" rel="noreferrer" className="link text-sm">
                 LinkedIn ↗
               </a>
               <Link to="/cv" className="link text-sm">
@@ -94,7 +108,7 @@ function Contact() {
             <p className="label">Project brief</p>
             <h2 className="display mt-3 text-3xl">What are you working on?</h2>
             <div className="mt-8">
-              <ContactForm />
+              <ContactForm email={profile.email} />
             </div>
           </div>
         </div>

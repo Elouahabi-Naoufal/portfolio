@@ -75,11 +75,76 @@ for (const r of await list("cvs", "perPage=20")) {
   }
 }
 
-const snapshot = { generatedAt: new Date().toISOString(), projects, articles, cvs };
+const profileRec = (await list("profile", "perPage=1"))[0] ?? {};
+const profile = {
+  name: profileRec.name ?? "",
+  title: profileRec.title ?? "",
+  tagline: profileRec.tagline ?? "",
+  availability: profileRec.availability ?? "",
+  location: profileRec.location ?? "",
+  email: profileRec.email ?? "",
+  github: profileRec.github ?? "",
+  linkedin: profileRec.linkedin ?? "",
+  summary: profileRec.summary ?? "",
+  softSkills: profileRec.softSkills ?? [],
+  photo: fileUrl("profile", profileRec, profileRec.photo),
+};
+
+const experience = (await list("experience", "perPage=100&sort=order")).map((r) => ({
+  company: r.company ?? "",
+  role: r.role ?? "",
+  period: r.period ?? "",
+  location: r.location ?? "",
+  bullets: r.bullets ?? [],
+  current: Boolean(r.current),
+  order: r.order ?? 0,
+}));
+
+const skills = (await list("skills", "perPage=100&sort=order")).map((r) => ({
+  category: r.category ?? "",
+  items: r.items ?? [],
+  order: r.order ?? 0,
+}));
+
+const education = (await list("education", "perPage=100&sort=order")).map((r) => ({
+  school: r.school ?? "",
+  degree: r.degree ?? "",
+  period: r.period ?? "",
+  details: r.details ?? "",
+  order: r.order ?? 0,
+}));
+
+const certifications = (await list("certifications", "perPage=100&sort=order")).map((r) => ({
+  name: r.name ?? "",
+  issuer: r.issuer ?? "",
+  year: r.year ?? "",
+  order: r.order ?? 0,
+}));
+
+const languages = (await list("languages", "perPage=100&sort=order")).map((r) => ({
+  name: r.name ?? "",
+  level: r.level ?? "",
+  order: r.order ?? 0,
+}));
+
+const snapshot = {
+  generatedAt: new Date().toISOString(),
+  profile,
+  experience,
+  skills,
+  education,
+  certifications,
+  languages,
+  projects,
+  articles,
+  cvs,
+};
 
 await mkdir(dirname(OUT), { recursive: true });
 await writeFile(OUT, JSON.stringify(snapshot, null, 2) + "\n");
 
 console.log(
-  `snapshot: ${projects.length} projects, ${articles.length} articles, ${Object.keys(cvs).length} CVs`,
+  `snapshot: profile, ${experience.length} experience, ${skills.length} skill groups, ` +
+    `${education.length} education, ${certifications.length} certifications, ${languages.length} languages, ` +
+    `${projects.length} projects, ${articles.length} articles, ${Object.keys(cvs).length} CVs`,
 );

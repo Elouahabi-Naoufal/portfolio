@@ -31,7 +31,7 @@ export function ProcessSection() {
       <div className="wrap py-16 md:py-20">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <SectionLabel index="03">How I work</SectionLabel>
+            <SectionLabel index="04">How I work</SectionLabel>
             <h2 className="display mt-3 text-5xl md:text-6xl">Scope &amp; method</h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">

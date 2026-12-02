@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import type { Project } from "@/lib/content";
-import { TOOLKIT } from "@/lib/site";
+import type { Project, SkillGroup } from "@/lib/content";
 import { SectionLabel } from "./SectionLabel";
 
 function evidenceFor(skill: string, projects: Project[]): Project | undefined {
@@ -15,8 +14,9 @@ function evidenceFor(skill: string, projects: Project[]): Project | undefined {
   );
 }
 
-export function Skills({ projects }: { projects: Project[] }) {
+export function Skills({ groups, projects }: { groups: SkillGroup[]; projects: Project[] }) {
   const ordered = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)];
+  const sorted = [...groups].sort((a, b) => a.order - b.order);
 
   return (
     <section id="skills" className="scroll-mt-20 border-b border-border">
@@ -32,10 +32,10 @@ export function Skills({ projects }: { projects: Project[] }) {
         </div>
 
         <div className="mt-12 grid gap-x-14 gap-y-10 md:grid-cols-2">
-          {TOOLKIT.map((group, index) => (
-            <div key={group.group} className="border-t border-border pt-4">
+          {sorted.map((group, index) => (
+            <div key={group.category} className="border-t border-border pt-4">
               <div className="flex items-baseline justify-between gap-4">
-                <h3 className="display text-2xl">{group.group}</h3>
+                <h3 className="display text-2xl">{group.category}</h3>
                 <span className="num">{String(index + 1).padStart(2, "0")}</span>
               </div>
               <ul className="mt-4">

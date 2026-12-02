@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Header, Footer } from "../components/SiteChrome";
+import { getProfile } from "../lib/content";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -65,6 +66,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: async () => ({ profile: await getProfile() }),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -124,6 +126,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { profile } = Route.useLoaderData();
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -133,11 +136,11 @@ function RootComponent() {
       >
         Skip to content
       </a>
-      <Header />
+      <Header profile={profile} />
       <main id="main">
         <Outlet />
       </main>
-      <Footer />
+      <Footer profile={profile} />
     </QueryClientProvider>
   );
 }

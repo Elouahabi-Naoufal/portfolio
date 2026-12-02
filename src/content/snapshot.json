@@ -1,5 +1,157 @@
 {
-  "generatedAt": "2026-11-29T19:03:12.375Z",
+  "generatedAt": "2026-12-02T00:10:26.506Z",
+  "profile": {
+    "name": "Naoufal Elouahabi",
+    "title": "Data & AI engineer",
+    "tagline": "I make data trustworthy.",
+    "availability": "Open to PFE internships and junior roles · Morocco or France",
+    "location": "Tanger, Morocco",
+    "email": "naoufal.elouahabi@emsi-edu.ma",
+    "github": "https://github.com/Elouahabi-Naoufal",
+    "linkedin": "https://www.linkedin.com/in/naoufal-elouahabi-53939",
+    "summary": "<p>I got into data through a boring question: <em>why don&rsquo;t two systems agree on the same customer?</em> That question turned into an interest in the unglamorous parts — identity, deduplication, provenance, and pipelines that behave the same way twice.</p><p>The project that shaped how I work was the entity-resolution platform at the Office des Changes. The same operator appeared hundreds of times under different spellings, and exact matching could not solve it. Building a probabilistic pipeline that analysts could review and trust taught me more than any course: the model is the easy part, the trust is the product.</p><p>Outside work I run a three-server homelab, write about pipelines and tooling, and keep breaking my own infrastructure so production does not have to.</p>",
+    "softSkills": []
+  },
+  "experience": [
+    {
+      "company": "Office des Changes, Rabat",
+      "role": "Entity Resolution & ML Intern",
+      "period": "Jul. – Aug. 2026",
+      "location": "Rabat, Morocco",
+      "bullets": [
+        "Built a 12-step entity-resolution platform on Splink 4 that merges duplicate operator records in national banking declarations: cleaning, multi-pass blocking, EM training, scoring, clustering, golden record.",
+        "Cut the comparison space from 5 billion candidate pairs to ~2 million with 7 blocking rules covering ≥99% of true matches; tuned the 0.80 threshold and compared Leiden against connected-component clustering.",
+        "Shipped it as a Dockerised Flask/React control plane on PostgreSQL with write-back into the client's SQL Server, so non-technical reviewers accept or reject merges with full field provenance."
+      ],
+      "current": false,
+      "order": 1
+    },
+    {
+      "company": "EXPLEO, Tangier",
+      "role": "Data Engineering Intern",
+      "period": "Jul. – Aug. 2025",
+      "location": "Tangier, Morocco",
+      "bullets": [
+        "Built 15 Apache Airflow DAGs moving 70+ AdventureWorks tables (sales, finance, HR) through a 5-layer architecture into Snowflake, at a 97.8% DAG success rate over 2.3 GB of source data.",
+        "Added retry policies, idempotent loads and cross-stage data-quality checks; modelled 25 warehouse tables consumed directly by BI dashboards."
+      ],
+      "current": false,
+      "order": 2
+    }
+  ],
+  "skills": [
+    {
+      "category": "Languages",
+      "items": [
+        "Python",
+        "SQL",
+        "TypeScript",
+        "Java",
+        "C/C++",
+        "JavaScript"
+      ],
+      "order": 1
+    },
+    {
+      "category": "Data engineering",
+      "items": [
+        "Apache Airflow",
+        "Snowflake",
+        "dbt",
+        "Kafka",
+        "Spark",
+        "DuckDB",
+        "MinIO",
+        "Hadoop"
+      ],
+      "order": 2
+    },
+    {
+      "category": "AI & ML",
+      "items": [
+        "scikit-learn",
+        "XGBoost",
+        "PyTorch",
+        "Splink",
+        "NLP",
+        "LLM APIs",
+        "Ollama"
+      ],
+      "order": 3
+    },
+    {
+      "category": "MLOps & infrastructure",
+      "items": [
+        "Docker",
+        "Docker Compose",
+        "Traefik",
+        "Dokploy",
+        "Git",
+        "CI/CD",
+        "Linux"
+      ],
+      "order": 4
+    },
+    {
+      "category": "Web & product",
+      "items": [
+        "React",
+        "Next.js",
+        "Node.js",
+        "FastAPI",
+        "Flask",
+        "Spring Boot",
+        "PostgreSQL"
+      ],
+      "order": 5
+    }
+  ],
+  "education": [
+    {
+      "school": "EMSI Tanger — École Marocaine des Sciences de l'Ingénieur",
+      "degree": "Engineering degree — Data Science & AI (IIR)",
+      "period": "2022 – 2027",
+      "details": "Coursework: data warehousing and BI, statistics, machine learning, distributed systems, databases.",
+      "order": 1
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Machine Learning",
+      "issuer": "Duke University",
+      "year": "",
+      "order": 1
+    },
+    {
+      "name": "Big Data",
+      "issuer": "University of California San Diego",
+      "year": "",
+      "order": 2
+    },
+    {
+      "name": "Agile Project Management",
+      "issuer": "Google",
+      "year": "",
+      "order": 3
+    }
+  ],
+  "languages": [
+    {
+      "name": "Arabic",
+      "level": "Native",
+      "order": 1
+    },
+    {
+      "name": "French",
+      "level": "Intermediate",
+      "order": 2
+    },
+    {
+      "name": "English",
+      "level": "Advanced",
+      "order": 3
+    }
+  ],
   "projects": [
     {
       "slug": "entity-resolution",
@@ -2099,7 +2251,7 @@
     }
   ],
   "cvs": {
-    "en": "https://pb.naoufalelouahabi.com/api/files/cvs/5hmt57h90kh4ldj/naoufal_el_ouahabi_sjd6h0bl2y.pdf",
-    "fr": "https://pb.naoufalelouahabi.com/api/files/cvs/m7xxd0091lre5k7/el_ouahabi_naoufal_xdblpnmgu7.pdf"
+    "en": "https://pb.naoufalelouahabi.com/api/files/cvs/5hmt57h90kh4ldj/el_ouahabi_naoufal_pfkl1v54xb.pdf",
+    "fr": "https://pb.naoufalelouahabi.com/api/files/cvs/m7xxd0091lre5k7/el_ouahabi_naoufal_sqk0jq89kl.pdf"
   }
 }

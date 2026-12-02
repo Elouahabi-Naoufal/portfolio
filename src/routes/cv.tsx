@@ -1,13 +1,28 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { downloadPdf } from "@/lib/download";
-import { getCvs, getProjects } from "@/lib/content";
-import { canonicalLink, SITE, TOOLKIT } from "@/lib/site";
+import {
+  getCvs,
+  getExperience,
+  getProfile,
+  getProjects,
+  getSkills,
+  type Experience,
+  type Profile,
+  type SkillGroup,
+} from "@/lib/content";
+import { canonicalLink } from "@/lib/site";
 
 export const Route = createFileRoute("/cv")({
   loader: async () => {
-    const [cvs, projects] = await Promise.all([getCvs(), getProjects()]);
-    return { cvs, projects };
+    const [cvs, projects, profile, skills, experience] = await Promise.all([
+      getCvs(),
+      getProjects(),
+      getProfile(),
+      getSkills(),
+      getExperience(),
+    ]);
+    return { cvs, projects, profile, skills, experience };
   },
   staleTime: 60_000,
   head: () => ({
@@ -38,10 +53,12 @@ const FILENAMES: Record<string, string> = {
 };
 
 function CV() {
-  const { cvs, projects } = Route.useLoaderData();
+  const { cvs, projects, profile, skills, experience } = Route.useLoaderData();
   const [language, setLanguage] = useState<"en" | "fr">("en");
 
-  if (!cvs.en && !cvs.fr) return <HtmlCv projects={projects} />;
+  if (!cvs.en && !cvs.fr) {
+    return <HtmlCv profile={profile} skills={skills} experience={experience} projects={projects} />;
+  }
 
   const active = (cvs[language] ? language : cvs.en ? "en" : "fr") as "en" | "fr";
   const src = cvs[active]!;
@@ -90,7 +107,7 @@ function CV() {
         <iframe
           key={active}
           src={src}
-          title={`Naoufal Elouahabi — CV (${LABELS[active]})`}
+          title={`${profile.name} — CV (${LABELS[active]})`}
           className="h-[78vh] min-h-[640px] w-full border border-border bg-card"
         />
 
@@ -104,8 +121,8 @@ function CV() {
             Open PDF ↗
           </a>
           <p className="label mt-8">Contact</p>
-          <a href={`mailto:${SITE.email}`} className="link mt-1 inline-block break-all">
-            {SITE.email}
+          <a href={`mailto:${profile.email}`} className="link mt-1 inline-block break-all">
+            {profile.email}
           </a>
         </aside>
       </div>
@@ -115,10 +132,19 @@ function CV() {
 
 /** Printed fallback if the database holds no PDFs at all. */
 function HtmlCv({
+  profile,
+  skills,
+  experience,
   projects,
 }: {
+  profile: Profile;
+  skills: SkillGroup[];
+  experience: Experience[];
   projects: Array<{ slug: string; title: string; org: string; summary: string }>;
 }) {
+  const groups = [...skills].sort((a, b) => a.order - b.order);
+  const jobs = [...experience].sort((a, b) => a.order - b.order);
+
   return (
     <section className="wrap py-12">
       <div className="flex flex-wrap items-baseline justify-between gap-3 print:hidden">
@@ -131,14 +157,29 @@ function HtmlCv({
       </div>
 
       <article className="mt-8 max-w-3xl">
-        <h1 className="display text-6xl">{SITE.name}</h1>
+        <h1 className="display text-6xl">{profile.name}</h1>
         <p className="label mt-3">
-          EMSI · IIR — Data Science &amp; AI · {SITE.location} · {SITE.email}
+          {profile.title} · {profile.location} · {profile.email}
         </p>
 
-        <h2 className="display mt-10 border-t border-border pt-4 text-3xl">
-          Experience &amp; projects
-        </h2>
+        <h2 className="display mt-10 border-t border-border pt-4 text-3xl">Experience</h2>
+        <div className="mt-4 space-y-4">
+          {jobs.map((job) => (
+            <div key={`${job.company}-${job.period}`} className="border-b border-border pb-3">
+              <p className="text-base font-semibold">
+                {job.role} — {job.company}
+              </p>
+              <p className="label mt-1">{job.period}</p>
+              <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+                {job.bullets.map((bullet, i) => (
+                  <li key={i}>• {bullet}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <h2 className="display mt-10 border-t border-border pt-4 text-3xl">Projects</h2>
         <div className="mt-4 space-y-4">
           {projects.map((project) => (
             <div key={project.slug} className="border-b border-border pb-3">
@@ -152,9 +193,9 @@ function HtmlCv({
 
         <h2 className="display mt-10 border-t border-border pt-4 text-3xl">Skills</h2>
         <div className="mt-4 space-y-2">
-          {TOOLKIT.map((group) => (
-            <p key={group.group} className="text-sm">
-              <span className="font-semibold">{group.group}:</span>{" "}
+          {groups.map((group) => (
+            <p key={group.category} className="text-sm">
+              <span className="font-semibold">{group.category}:</span>{" "}
               <span className="text-muted-foreground">{group.items.join(", ")}</span>
             </p>
           ))}

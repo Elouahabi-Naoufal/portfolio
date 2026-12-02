@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from "react";
-import { SITE } from "@/lib/site";
 
 type Errors = Partial<Record<"name" | "email" | "message", string>>;
 
@@ -12,7 +11,7 @@ const PROJECT_TYPES = [
 ];
 const TIMELINES = ["Immediately", "Within 1 month", "1–3 months", "Just exploring"];
 
-export function ContactForm() {
+export function ContactForm({ email }: { email: string }) {
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -50,7 +49,7 @@ export function ContactForm() {
       "",
       form.message,
     ].join("\n");
-    window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setSent(true);
   };
 
@@ -173,8 +172,8 @@ export function ContactForm() {
       {sent && (
         <p role="status" className="mt-5 border-l-2 border-primary pl-3 text-sm">
           Your draft is ready. If nothing opened, write to{" "}
-          <a href={`mailto:${SITE.email}`} className="link">
-            {SITE.email}
+          <a href={`mailto:${email}`} className="link">
+            {email}
           </a>
           .
         </p>

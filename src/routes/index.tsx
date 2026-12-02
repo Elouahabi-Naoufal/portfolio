@@ -1,14 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Experience } from "@/components/Experience";
 import { Hero } from "@/components/Hero";
 import { ProcessSection } from "@/components/ProcessSection";
 import { ProjectShowcase } from "@/components/ProjectShowcase";
 import { SectionLabel } from "@/components/SectionLabel";
 import { Skills } from "@/components/Skills";
-import { getProjects, groupByCategory } from "@/lib/content";
-import { CATEGORIES, CATEGORY_ORDER, canonicalLink, EXPLORING, SITE, splitOrg } from "@/lib/site";
+import { getExperience, getProfile, getProjects, getSkills, groupByCategory } from "@/lib/content";
+import { CATEGORIES, CATEGORY_ORDER, canonicalLink, EXPLORING, splitOrg } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
-  loader: async () => ({ projects: await getProjects() }),
+  loader: async () => ({
+    profile: await getProfile(),
+    projects: await getProjects(),
+    skills: await getSkills(),
+    experience: await getExperience(),
+  }),
   staleTime: 30_000,
   head: () => ({
     meta: [
@@ -36,21 +42,23 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { projects } = Route.useLoaderData();
+  const { profile, projects, skills, experience } = Route.useLoaderData();
   const groups = groupByCategory(projects, CATEGORY_ORDER);
 
   return (
     <>
-      <Hero />
+      <Hero profile={profile} />
       <ProjectShowcase projects={projects} />
-      <Skills projects={projects} />
+      <Skills groups={skills} projects={projects} />
+      <Experience items={experience} />
+
       <ProcessSection />
 
       <section id="archive" className="scroll-mt-20 border-b border-border">
         <div className="wrap py-16 md:py-20">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <SectionLabel index="04">Archive</SectionLabel>
+              <SectionLabel index="05">Archive</SectionLabel>
               <h2 className="display mt-3 text-5xl md:text-6xl">Everything else</h2>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
@@ -115,7 +123,7 @@ function Index() {
 
       <section className="border-b border-border">
         <div className="wrap py-16 md:py-20">
-          <SectionLabel index="05">Currently</SectionLabel>
+          <SectionLabel index="06">Currently</SectionLabel>
           <h2 className="display mt-3 text-5xl md:text-6xl">On the desk</h2>
           <div className="mt-12 grid gap-10 md:grid-cols-3">
             {EXPLORING.map((item, index) => (
@@ -134,7 +142,7 @@ function Index() {
       <section className="wrap py-20 md:py-28">
         <div className="grid items-end gap-10 border-t border-border pt-10 md:grid-cols-[1fr_auto]">
           <div>
-            <SectionLabel index="06">Next</SectionLabel>
+            <SectionLabel index="07">Next</SectionLabel>
             <h2 className="display mt-3 text-5xl leading-[0.95] md:text-7xl">
               Let&rsquo;s build something
               <br />
@@ -149,8 +157,8 @@ function Index() {
             <Link to="/contact" className="btn-solid">
               Get in touch
             </Link>
-            <a href={`mailto:${SITE.email}`} className="btn">
-              {SITE.email}
+            <a href={`mailto:${profile.email}`} className="btn">
+              {profile.email}
             </a>
           </div>
         </div>

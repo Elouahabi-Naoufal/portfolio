@@ -13,6 +13,44 @@ import { isCategory, type ProjectCategory } from "./site";
 
 export type ApproachStep = { title: string; body: string };
 
+export type Profile = {
+  name: string;
+  title: string;
+  tagline: string;
+  availability: string;
+  location: string;
+  email: string;
+  github: string;
+  linkedin: string;
+  summary: string;
+  softSkills: string[];
+  photo?: string;
+};
+
+export type Experience = {
+  company: string;
+  role: string;
+  period: string;
+  location: string;
+  bullets: string[];
+  current: boolean;
+  order: number;
+};
+
+export type SkillGroup = { category: string; items: string[]; order: number };
+
+export type Education = {
+  school: string;
+  degree: string;
+  period: string;
+  details: string;
+  order: number;
+};
+
+export type Certification = { name: string; issuer: string; year: string; order: number };
+
+export type Language = { name: string; level: string; order: number };
+
 export type Project = {
   slug: string;
   num: string;
@@ -54,6 +92,12 @@ export type CvFiles = { en?: string; fr?: string };
 
 type Snapshot = {
   generatedAt: string;
+  profile: Profile;
+  experience: Experience[];
+  skills: SkillGroup[];
+  education: Education[];
+  certifications: Certification[];
+  languages: Language[];
   projects: Project[];
   articles: Article[];
   cvs: CvFiles;
@@ -86,8 +130,64 @@ function fileUrl(collection: string, record: PbRecord, field: unknown): string |
 }
 
 const str = (v: unknown, fallback = ""): string => (typeof v === "string" ? v : fallback);
+const num = (v: unknown, fallback = 0): number =>
+  typeof v === "number" ? v : Number.isFinite(Number(v)) ? Number(v) : fallback;
 const arr = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+
+function toProfile(r: PbRecord): Profile {
+  const photo = fileUrl("profile", r, r["photo"]);
+  return {
+    name: str(r["name"]),
+    title: str(r["title"]),
+    tagline: str(r["tagline"]),
+    availability: str(r["availability"]),
+    location: str(r["location"]),
+    email: str(r["email"]),
+    github: str(r["github"]),
+    linkedin: str(r["linkedin"]),
+    summary: str(r["summary"]),
+    softSkills: arr(r["softSkills"]),
+    ...(photo ? { photo } : {}),
+  };
+}
+
+const toExperience = (r: PbRecord): Experience => ({
+  company: str(r["company"]),
+  role: str(r["role"]),
+  period: str(r["period"]),
+  location: str(r["location"]),
+  bullets: arr(r["bullets"]),
+  current: r["current"] === true,
+  order: num(r["order"]),
+});
+
+const toSkill = (r: PbRecord): SkillGroup => ({
+  category: str(r["category"]),
+  items: arr(r["items"]),
+  order: num(r["order"]),
+});
+
+const toEducation = (r: PbRecord): Education => ({
+  school: str(r["school"]),
+  degree: str(r["degree"]),
+  period: str(r["period"]),
+  details: str(r["details"]),
+  order: num(r["order"]),
+});
+
+const toCertification = (r: PbRecord): Certification => ({
+  name: str(r["name"]),
+  issuer: str(r["issuer"]),
+  year: str(r["year"]),
+  order: num(r["order"]),
+});
+
+const toLanguage = (r: PbRecord): Language => ({
+  name: str(r["name"]),
+  level: str(r["level"]),
+  order: num(r["order"]),
+});
 
 function toProject(r: PbRecord): Project {
   const coverImage = fileUrl("projects", r, r["coverImage"]);
@@ -141,6 +241,50 @@ function warn(what: string, error: unknown) {
   const message = error instanceof Error ? error.message : String(error);
   console.error(`[content] ${what} unavailable (${message}) — using bundled snapshot`);
 }
+
+/** Generic reader: fetch a sorted collection, map it, fall back to the snapshot. */
+async function readList<T>(
+  name: string,
+  query: string,
+  map: (r: PbRecord) => T,
+  fallback: T[],
+): Promise<T[]> {
+  try {
+    const items = await list(name, query);
+    if (!items.length) throw new Error("no records");
+    return items.map(map);
+  } catch (error) {
+    warn(name, error);
+    return fallback;
+  }
+}
+
+export async function getProfile(): Promise<Profile> {
+  try {
+    const items = await list("profile", "perPage=1");
+    const record = items[0];
+    if (!record) throw new Error("not found");
+    return toProfile(record);
+  } catch (error) {
+    warn("profile", error);
+    return SNAPSHOT.profile;
+  }
+}
+
+export const getExperience = () =>
+  readList("experience", "perPage=100&sort=order", toExperience, SNAPSHOT.experience);
+
+export const getSkills = () =>
+  readList("skills", "perPage=100&sort=order", toSkill, SNAPSHOT.skills);
+
+export const getEducation = () =>
+  readList("education", "perPage=100&sort=order", toEducation, SNAPSHOT.education);
+
+export const getCertifications = () =>
+  readList("certifications", "perPage=100&sort=order", toCertification, SNAPSHOT.certifications);
+
+export const getLanguages = () =>
+  readList("languages", "perPage=100&sort=order", toLanguage, SNAPSHOT.languages);
 
 export async function getProjects(): Promise<Project[]> {
   try {

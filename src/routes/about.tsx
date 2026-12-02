@@ -1,9 +1,25 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Credentials } from "@/components/Credentials";
 import { CvDownloadButton } from "@/components/CvDownloadButton";
 import { SectionLabel } from "@/components/SectionLabel";
-import { canonicalLink, SITE, TOOLKIT } from "@/lib/site";
+import {
+  getCertifications,
+  getEducation,
+  getLanguages,
+  getProfile,
+  getSkills,
+} from "@/lib/content";
+import { canonicalLink } from "@/lib/site";
 
 export const Route = createFileRoute("/about")({
+  loader: async () => ({
+    profile: await getProfile(),
+    skills: await getSkills(),
+    education: await getEducation(),
+    certifications: await getCertifications(),
+    languages: await getLanguages(),
+  }),
+  staleTime: 30_000,
   head: () => ({
     meta: [
       { title: "About — Naoufal Elouahabi" },
@@ -25,29 +41,36 @@ export const Route = createFileRoute("/about")({
   component: About,
 });
 
-const FACTS = [
-  ["Based", "Tanger, Morocco"],
-  ["Studying", "EMSI · Data Science & AI (IIR), 5th year"],
-  ["Focus", "Data engineering · ML systems · MLOps"],
-  ["Status", "Open to PFE / junior roles"],
-];
-
 function About() {
+  const { profile, skills, education, certifications, languages } = Route.useLoaderData();
+  const portrait = profile.photo || "/photos/naoufal.png";
+  const school = education[0]?.school ?? "EMSI Tanger";
+
+  const facts: [string, string][] = [
+    ["Based", profile.location],
+    ["Studying", `${school} · 5th year`],
+    ["Focus", "Data engineering · ML systems · MLOps"],
+    ["Status", profile.availability],
+  ];
+
+  const groups = [...skills].sort((a, b) => a.order - b.order);
+  const softSkills = profile.softSkills ?? [];
+
   return (
     <>
       <section className="wrap py-14 md:py-20">
         <div className="grid gap-14 md:grid-cols-12 md:gap-12">
           <aside className="md:col-span-4">
             <img
-              src="/photos/naoufal.png"
-              alt="Naoufal Elouahabi"
+              src={portrait}
+              alt={profile.name}
               className="aspect-square w-full border border-border object-cover"
               width={640}
               height={640}
               loading="eager"
             />
             <dl className="mt-6 border-t border-border">
-              {FACTS.map(([label, value]) => (
+              {facts.map(([label, value]) => (
                 <div key={label} className="border-b border-border py-3">
                   <dt className="label">{label}</dt>
                   <dd className="mt-1 text-sm">{value}</dd>
@@ -63,25 +86,20 @@ function About() {
               Hi, I&rsquo;m <em className="italic text-primary">Naoufal</em>.
             </h1>
 
-            <div className="prose mt-8 max-w-2xl text-lg">
-              <p>
-                I got into data through a boring question:{" "}
-                <em>why don&rsquo;t two systems agree on the same customer?</em> That question
-                turned into an interest in the unglamorous parts — identity, deduplication,
-                provenance, and pipelines that behave the same way twice.
-              </p>
-              <p>
-                The project that shaped how I work was the entity-resolution platform at the Office
-                des Changes. The same operator appeared hundreds of times under different spellings,
-                and exact matching could not solve it. Building a probabilistic pipeline that
-                analysts could review and trust taught me more than any course: the model is the
-                easy part, the trust is the product.
-              </p>
-              <p>
-                Outside work I run a three-server homelab, write about pipelines and tooling, and
-                keep breaking my own infrastructure so production does not have to.
-              </p>
-            </div>
+            <div
+              className="prose mt-8 max-w-2xl text-lg"
+              dangerouslySetInnerHTML={{ __html: profile.summary }}
+            />
+
+            {softSkills.length > 0 && (
+              <ul className="mt-8 flex flex-wrap gap-2">
+                {softSkills.map((skill) => (
+                  <li key={skill} className="tag">
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            )}
 
             <blockquote className="display mt-10 max-w-2xl border-l-2 border-primary pl-5 text-2xl leading-snug md:text-3xl">
               Understand the data first, then build the smallest system that holds up.
@@ -112,10 +130,10 @@ function About() {
           </div>
 
           <div className="mt-12 grid gap-x-14 gap-y-10 md:grid-cols-2">
-            {TOOLKIT.map((group, index) => (
-              <div key={group.group} className="border-t border-border pt-4">
+            {groups.map((group, index) => (
+              <div key={group.category} className="border-t border-border pt-4">
                 <div className="flex items-baseline justify-between">
-                  <h3 className="display text-2xl">{group.group}</h3>
+                  <h3 className="display text-2xl">{group.category}</h3>
                   <span className="num">{String(index + 1).padStart(2, "0")}</span>
                 </div>
                 <ul className="mt-4 grid grid-cols-2 gap-x-6">
@@ -130,10 +148,17 @@ function About() {
           </div>
 
           <p className="label mt-12">
-            {SITE.school} · {SITE.location}
+            {school} · {profile.location}
           </p>
         </div>
       </section>
+
+      <Credentials
+        education={education}
+        certifications={certifications}
+        languages={languages}
+        index="03"
+      />
     </>
   );
 }

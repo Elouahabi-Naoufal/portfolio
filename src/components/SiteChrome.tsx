@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
-import { SITE } from "@/lib/site";
+import type { Profile } from "@/lib/content";
 
 const NAV = [
   { to: "/", label: "Work" },
@@ -50,16 +50,16 @@ function ThemeButton({
   );
 }
 
-export function Header() {
+export function Header({ profile }: { profile: Profile }) {
   const [open, setOpen] = useState(false);
   const { dark, toggle } = useTheme();
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/92 backdrop-blur-sm">
       <div className="wrap flex h-16 items-center justify-between gap-6">
-        <Link to="/" className="flex items-baseline gap-3" aria-label={`${SITE.name} — home`}>
+        <Link to="/" className="flex items-baseline gap-3" aria-label={`${profile.name} — home`}>
           <span className="display text-xl leading-none">
-            {SITE.name}
+            {profile.name}
             <span className="text-primary">.</span>
           </span>
           <span className="label hidden sm:inline">Data &amp; AI</span>
@@ -125,15 +125,17 @@ export function Header() {
   );
 }
 
-export function Footer() {
+export function Footer({ profile }: { profile: Profile }) {
   return (
     <footer className="mt-24 border-t border-border">
       <div className="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <p className="display text-3xl">{SITE.name}</p>
-          <p className="mt-2 max-w-xs text-sm text-muted-foreground">{SITE.standing}</p>
+          <p className="display text-3xl">{profile.name}</p>
+          <p className="mt-2 max-w-xs text-sm text-muted-foreground">
+            {profile.title} · {profile.location}
+          </p>
           <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-            {SITE.availability}
+            {profile.availability}
           </p>
         </div>
 
@@ -153,13 +155,13 @@ export function Footer() {
         <div className="flex flex-col gap-2 text-sm">
           <p className="label mb-1">Elsewhere</p>
           <a
-            href={`mailto:${SITE.email}`}
+            href={`mailto:${profile.email}`}
             className="w-fit text-muted-foreground hover:text-foreground"
           >
             Email
           </a>
           <a
-            href={SITE.github}
+            href={profile.github}
             target="_blank"
             rel="noreferrer"
             className="w-fit text-muted-foreground hover:text-foreground"
@@ -167,7 +169,7 @@ export function Footer() {
             GitHub ↗
           </a>
           <a
-            href={SITE.linkedin}
+            href={profile.linkedin}
             target="_blank"
             rel="noreferrer"
             className="w-fit text-muted-foreground hover:text-foreground"
@@ -179,7 +181,7 @@ export function Footer() {
 
       <div className="wrap flex flex-col gap-2 border-t border-border py-6 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <p>
-          © {new Date().getFullYear()} {SITE.name}
+          © {new Date().getFullYear()} {profile.name}
         </p>
         <p>Set in Newsreader &amp; Inter Tight · TanStack Start · PocketBase</p>
       </div>
