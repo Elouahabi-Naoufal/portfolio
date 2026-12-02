@@ -29,8 +29,6 @@ const FIELDS = [
   text("portraitBadge"),
   text("studyLabel"),
   text("focus"),
-  text("aboutQuote"),
-  text("contactIntro"),
   text("responseTime"),
 ];
 
@@ -41,9 +39,6 @@ const DEFAULTS = {
   portraitBadge: "EMSI · 2026",
   studyLabel: "5th year",
   focus: "Data engineering · ML systems · MLOps",
-  aboutQuote: "Understand the data first, then build the smallest system that holds up.",
-  contactIntro:
-    "Open to PFE internships and junior engineering roles in Morocco and France — and to interesting data problems in general.",
   responseTime: "Usually within 24–48 hours",
 };
 

@@ -24,7 +24,6 @@ const pb = new PocketBase(url);
 const profile = {
   name: "Naoufal Elouahabi",
   title: "Data & AI engineer",
-  tagline: "I make data trustworthy.",
   availability: "Open to PFE internships and junior roles · Morocco or France",
   location: "Tanger, Morocco",
   email: "naoufal.elouahabi@emsi-edu.ma",
@@ -40,9 +39,6 @@ const profile = {
   portraitBadge: "EMSI · 2026",
   studyLabel: "5th year",
   focus: "Data engineering · ML systems · MLOps",
-  aboutQuote: "Understand the data first, then build the smallest system that holds up.",
-  contactIntro:
-    "Open to PFE internships and junior engineering roles in Morocco and France — and to interesting data problems in general.",
   responseTime: "Usually within 24–48 hours",
 };
 
@@ -136,11 +132,9 @@ const COLLECTIONS = [
     fields: [
       text("name"),
       text("title"),
-      text("tagline"),
       text("availability"),
       text("location"),
       { name: "email", type: "email", required: false },
-      text("phone"),
       { name: "github", type: "url", required: false },
       { name: "linkedin", type: "url", required: false },
       { name: "summary", type: "editor", required: false },
@@ -161,8 +155,6 @@ const COLLECTIONS = [
       text("portraitBadge"),
       text("studyLabel"),
       text("focus"),
-      text("aboutQuote"),
-      text("contactIntro"),
       text("responseTime"),
     ],
     records: [profile],

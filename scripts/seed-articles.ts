@@ -21,7 +21,6 @@ const ARTICLES = [
     category: "Data Engineering",
     tags: ["Splink", "Entity Resolution", "Probabilistic Matching", "Python"],
     readingTime: "8 min",
-    featured: true,
     content: `At the **Office des Changes**, Morocco's foreign-exchange authority, the same operator can appear under dozens of different spellings, formats, and partial identifiers across banking transaction data.
 
 Exact matching can't solve this. The platform needed **probabilistic record linkage** that analysts could trust, review, and correct.
@@ -62,7 +61,6 @@ The control plane let non-technical analysts review ambiguous pairs side-by-side
     category: "Data Engineering",
     tags: ["Apache Airflow", "Snowflake", "DataOps", "ETL", "Docker"],
     readingTime: "6 min",
-    featured: true,
     content: `During my internship at **EXPLEO**, I built a complete DataOps platform that transformed how the team handled their AdventureWorks-based analytics.
 
 ## Architecture
@@ -108,7 +106,6 @@ The entire stack runs on **Docker Compose** — one command to deploy the full e
     category: "Dev Tooling",
     tags: ["Obsidian", "TypeScript", "Plugin Development", "Open Source"],
     readingTime: "10 min",
-    featured: false,
     content: `I published **4 Obsidian plugins** to the community registry. Here's what each one does and how they work internally.
 
 ## 1. Wordlist Autocomplete
@@ -169,7 +166,6 @@ Every release includes source code alongside the compiled plugin, meeting Obsidi
     category: "Infrastructure",
     tags: ["Dokploy", "Traefik", "Docker", "Self-Hosting", "DevOps"],
     readingTime: "12 min",
-    featured: true,
     content: `My home lab runs **20+ services** on a single Contabo VPS behind Traefik with automatic Let's Encrypt TLS. Here's how it's structured.
 
 ## The Stack

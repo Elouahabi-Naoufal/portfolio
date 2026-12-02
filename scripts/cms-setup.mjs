@@ -84,7 +84,6 @@ const NAVIGATION_FIELDS = [
 
 const PAGES_FIELDS = [
   text("key"),
-  text("path"),
   text("eyebrow"),
   text("title"),
   text("titleAccent"),
@@ -92,7 +91,6 @@ const PAGES_FIELDS = [
   editor("body"),
   text("seoTitle"),
   text("seoDescription"),
-  imagef("ogImage"),
   boolf("published"),
 ];
 

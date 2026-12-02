@@ -13,7 +13,6 @@ export type ApproachStep = { title: string; body: string };
 export type Profile = {
   name: string;
   title: string;
-  tagline: string;
   availability: string;
   location: string;
   email: string;
@@ -33,8 +32,6 @@ export type Profile = {
   portraitBadge: string;
   studyLabel: string;
   focus: string;
-  aboutQuote: string;
-  contactIntro: string;
   responseTime: string;
 };
 
@@ -70,12 +67,9 @@ export type Project = {
   summary: string;
   context: string;
   category: ProjectCategory;
-  tags: string[];
   stack: string[];
-  cover: string;
   featured: boolean;
   github: string;
-  coverImage?: string;
   approach: ApproachStep[];
   description: string;
   architecture: string;
@@ -91,7 +85,6 @@ export type Article = {
   tags: string[];
   category: string;
   readingTime: string;
-  featured: boolean;
   publishedAt: string;
   seoTitle: string;
   seoDescription: string;
@@ -141,7 +134,6 @@ export type NavItem = {
 
 export type Page = {
   key: string;
-  path: string;
   eyebrow: string;
   title: string;
   titleAccent: string;
@@ -149,7 +141,6 @@ export type Page = {
   body: string;
   seoTitle: string;
   seoDescription: string;
-  ogImage?: string;
   published: boolean;
 };
 
@@ -229,7 +220,6 @@ function toProfile(r: PbRecord): Profile {
   return {
     name: str(r["name"]),
     title: str(r["title"]),
-    tagline: str(r["tagline"]),
     availability: str(r["availability"]),
     location: str(r["location"]),
     email: str(r["email"]),
@@ -246,8 +236,6 @@ function toProfile(r: PbRecord): Profile {
     portraitBadge: str(r["portraitBadge"]),
     studyLabel: str(r["studyLabel"]),
     focus: str(r["focus"]),
-    aboutQuote: str(r["aboutQuote"]),
-    contactIntro: str(r["contactIntro"]),
     responseTime: str(r["responseTime"]),
   };
 }
@@ -290,7 +278,6 @@ const toLanguage = (r: PbRecord): Language => ({
 });
 
 function toProject(r: PbRecord): Project {
-  const coverImage = fileUrl("projects", r, r["coverImage"]);
   const category = r["category"];
   return {
     slug: str(r["slug"]),
@@ -300,12 +287,9 @@ function toProject(r: PbRecord): Project {
     summary: str(r["summary"]),
     context: str(r["context"]),
     category: isCategory(category) ? category : "Data Engineering",
-    tags: arr(r["tags"]),
     stack: arr(r["stack"]),
-    cover: str(r["cover"]),
     featured: r["featured"] === true,
     github: str(r["github"]),
-    ...(coverImage ? { coverImage } : {}),
     approach: Array.isArray(r["approach"])
       ? (r["approach"] as ApproachStep[]).filter(
           (s) => s && typeof s.title === "string" && typeof s.body === "string",
@@ -328,7 +312,6 @@ function toArticle(r: PbRecord): Article {
     tags: arr(r["tags"]),
     category: str(r["category"]),
     readingTime: str(r["readingTime"]),
-    featured: r["featured"] === true,
     publishedAt: str(r["publishedAt"]),
     seoTitle: str(r["seoTitle"]),
     seoDescription: str(r["seoDescription"]),
@@ -395,10 +378,8 @@ function toNav(r: PbRecord): NavItem {
 }
 
 function toPage(r: PbRecord): Page {
-  const ogImage = fileUrl("pages", r, r["ogImage"]);
   return {
     key: str(r["key"]),
-    path: str(r["path"]),
     eyebrow: str(r["eyebrow"]),
     title: str(r["title"]),
     titleAccent: str(r["titleAccent"]),
@@ -406,7 +387,6 @@ function toPage(r: PbRecord): Page {
     body: str(r["body"]),
     seoTitle: str(r["seoTitle"]),
     seoDescription: str(r["seoDescription"]),
-    ...(ogImage ? { ogImage } : {}),
     published: r["published"] !== false,
   };
 }
