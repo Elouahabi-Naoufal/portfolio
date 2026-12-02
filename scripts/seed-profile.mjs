@@ -125,6 +125,14 @@ const text = (name) => ({ name, type: "text", required: false });
 const jsonf = (name) => ({ name, type: "json", required: false, maxSize: 0 });
 const boolf = (name) => ({ name, type: "bool", required: false });
 const numf = (name) => ({ name, type: "number", required: false });
+const pdff = (name) => ({
+  name,
+  type: "file",
+  required: false,
+  maxSelect: 1,
+  maxSize: 10485760,
+  mimeTypes: ["application/pdf"],
+});
 
 const COLLECTIONS = [
   {
@@ -180,7 +188,7 @@ const COLLECTIONS = [
   },
   {
     name: "certifications",
-    fields: [text("name"), text("issuer"), text("year"), numf("order")],
+    fields: [text("name"), text("issuer"), text("year"), numf("order"), pdff("pdf")],
     records: certifications,
   },
   { name: "languages", fields: [text("name"), text("level"), numf("order")], records: languages },

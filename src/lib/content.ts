@@ -55,7 +55,13 @@ export type Education = {
   order: number;
 };
 
-export type Certification = { name: string; issuer: string; year: string; order: number };
+export type Certification = {
+  name: string;
+  issuer: string;
+  year: string;
+  order: number;
+  pdf?: string;
+};
 
 export type Language = { name: string; level: string; order: number };
 
@@ -264,12 +270,16 @@ const toEducation = (r: PbRecord): Education => ({
   order: num(r["order"]),
 });
 
-const toCertification = (r: PbRecord): Certification => ({
-  name: str(r["name"]),
-  issuer: str(r["issuer"]),
-  year: str(r["year"]),
-  order: num(r["order"]),
-});
+const toCertification = (r: PbRecord): Certification => {
+  const pdf = fileUrl("certifications", r, r["pdf"]);
+  return {
+    name: str(r["name"]),
+    issuer: str(r["issuer"]),
+    year: str(r["year"]),
+    order: num(r["order"]),
+    ...(pdf ? { pdf } : {}),
+  };
+};
 
 const toLanguage = (r: PbRecord): Language => ({
   name: str(r["name"]),

@@ -43,6 +43,14 @@ const imagef = (name) => ({
   maxSize: 5242880,
   mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/svg+xml"],
 });
+const pdff = (name) => ({
+  name,
+  type: "file",
+  required: false,
+  maxSelect: 1,
+  maxSize: 10485760,
+  mimeTypes: ["application/pdf"],
+});
 
 const SETTINGS_FIELDS = [
   text("siteName"),
@@ -436,6 +444,13 @@ async function main() {
   await ensureCollection("navigation", NAVIGATION_FIELDS);
   await ensureCollection("pages", PAGES_FIELDS);
   await ensureCollection("sections", SECTIONS_FIELDS);
+  await ensureCollection("certifications", [
+    text("name"),
+    text("issuer"),
+    text("year"),
+    numf("order"),
+    pdff("pdf"),
+  ]);
   await dropCollection("blocks");
 
   // One copy source: page-level sections live in `sections`; the old duplicated

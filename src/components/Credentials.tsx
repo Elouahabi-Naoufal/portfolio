@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import type { Certification, Education as EducationItem, Language, Section } from "@/lib/content";
 import { SectionLabel } from "./SectionLabel";
 
@@ -48,15 +49,36 @@ export function Credentials({
             <h3 className="label border-t border-border pt-4">Certifications</h3>
             <ul className="mt-5 space-y-3">
               {certs.map((cert) => (
-                <li
-                  key={cert.name}
-                  className="flex items-baseline justify-between gap-4 border-b border-border/60 py-2 last:border-0"
-                >
-                  <span>
-                    <span className="block text-sm">{cert.name}</span>
-                    <span className="block text-xs text-muted-foreground">{cert.issuer}</span>
-                  </span>
-                  {cert.year ? <span className="label shrink-0">{cert.year}</span> : null}
+                <li key={cert.name} className="border-b border-border/60 last:border-0">
+                  {cert.pdf ? (
+                    <a
+                      href={cert.pdf}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={`Open the ${cert.name} certificate (PDF)`}
+                      className="group flex items-baseline justify-between gap-4 py-2 transition-colors hover:text-primary"
+                    >
+                      <span>
+                        <span className="block text-sm underline decoration-border underline-offset-4 transition-colors group-hover:decoration-primary">
+                          {cert.name}
+                        </span>
+                        <span className="block text-xs text-muted-foreground">{cert.issuer}</span>
+                      </span>
+                      <span className="flex shrink-0 items-baseline gap-2">
+                        {cert.year ? <span className="label">{cert.year}</span> : null}
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span className="sr-only">(opens the PDF in a new tab)</span>
+                      </span>
+                    </a>
+                  ) : (
+                    <div className="flex items-baseline justify-between gap-4 py-2">
+                      <span>
+                        <span className="block text-sm">{cert.name}</span>
+                        <span className="block text-xs text-muted-foreground">{cert.issuer}</span>
+                      </span>
+                      {cert.year ? <span className="label shrink-0">{cert.year}</span> : null}
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
